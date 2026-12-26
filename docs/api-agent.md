@@ -1,6 +1,6 @@
 # API BE Agent
 
-Semua endpoint BE Agent yang sudah jadi (Phase 2) beserta rencana kontrak Phase 3. Skema Zod dan tipenya bisa diimpor dari `@juru-tagih/shared`, termasuk di komponen client (`"use client"`).
+Semua endpoint BE Agent yang sudah siap dipakai FE. Skema Zod dan tipenya bisa diimpor dari `@juru-tagih/shared`, termasuk di komponen client (`"use client"`).
 
 Semua contoh memakai data fiktif.
 
@@ -11,24 +11,28 @@ Semua contoh memakai data fiktif.
 - Pakai `kode` untuk logika program. `pesan` sudah berbahasa Indonesia dan boleh langsung ditampilkan.
 - Body dikirim sebagai JSON. Isian yang tidak dikenal ditolak dengan `400 input_tidak_valid`.
 - Sesi login memakai cookie Supabase (sama dengan BE Data). Browser mengirimnya otomatis lewat `fetch` ke alamat yang sama.
-- Demi keamanan, `token_tagihan` dan `nomor_wa` tidak pernah muncul di event SSE, `langkah_agent`, `GET /api/agent/:id`, maupun `GET /api/draf`.
+- Demi keamanan, `token_tagihan` dan `nomor_wa` tidak pernah muncul di event SSE, `langkah_agent`, `GET /api/agent/:id`, `GET /api/draf`, maupun `PATCH /api/draf/:id`.
 
-| Endpoint | Login | Berhasil | Status |
-| --- | --- | --- | --- |
-| [`POST /api/agent`](#post-apiagent) | Ya | 200 (`text/event-stream`) | Siap (Phase 2) |
-| [`GET /api/agent`](#get-apiagent) | Ya | 200 (JSON) | Siap (Phase 2) |
-| [`GET /api/agent/:id`](#get-apiagentid) | Ya | 200 (JSON) | Siap (Phase 2) |
-| [`GET /api/draf`](#get-apidraf) | Ya | 200 (JSON) | Siap (Phase 2) |
-| [`GET /api/health/agent`](#get-apihealthagent) | Tidak | 200 (JSON) | Siap (Phase 1+) |
-| [`PATCH /api/draf/:id`](#rencana-phase-3-patch-apidrafid) | Ya | 200 (JSON) | Rencana Phase 3 |
+| Endpoint | Login | Berhasil |
+| --- | --- | --- |
+| [`POST /api/agent`](#post-apiagent) | Ya | 200 (`text/event-stream`) |
+| [`GET /api/agent`](#get-apiagent) | Ya | 200 (JSON) |
+| [`GET /api/agent/:id`](#get-apiagentid) | Ya | 200 (JSON) |
+| [`GET /api/draf`](#get-apidraf) | Ya | 200 (JSON) |
+| [`PATCH /api/draf/:id`](#patch-apidrafid) | Ya | 200 (JSON) |
+| [`GET /api/health/agent`](#get-apihealthagent) | Tidak | 200 (JSON) |
 
 ### Daftar kode error
 
 | Konteks | Status | `kode` | Arti |
 | --- | --- | --- | --- |
-| HTTP JSON | 400 | `input_tidak_valid` | Body atau query tidak valid. `pesan` menjelaskan bagian yang salah |
+| HTTP JSON | 400 | `input_tidak_valid` | Body atau query tidak valid, teks JSON, atau melanggar etika pesan. `pesan` menjelaskan bagian yang salah |
 | HTTP JSON | 401 | `belum_masuk` | Belum login atau sesi habis |
-| HTTP JSON | 404 | `tidak_ditemukan` | Warung, tugas, atau draf tidak ditemukan (atau milik warung lain) |
+| HTTP JSON | 404 | `tidak_ditemukan` | Warung, tugas, draf, atau kasbon tidak ditemukan (atau milik warung lain) |
+| HTTP JSON | 409 | `draf_ditolak` | Draf sudah ditolak sebelumnya |
+| HTTP JSON | 409 | `draf_sudah_dikirim` | Draf sudah dijalankan atau sedang diproses (misalnya akibat klik ganda) |
+| HTTP JSON | 409 | `draf_tanpa_kasbon` | Draf tidak menyangkut satu kasbon sehingga tidak bisa mengirim pesan atau mengikhlaskan |
+| HTTP JSON | 409 | `kasbon_selesai` | Kasbon target sudah lunas atau sudah diikhlaskan |
 | HTTP JSON | 500 | `gagal_server` | Gangguan server. Tampilkan tombol coba lagi |
 | HTTP JSON | 503 | `layanan_belum_siap` | Env database atau konfigurasi model AI di server belum diisi |
 | Event SSE `error` | 200 (stream) | `ai_gagal` | Model AI gagal menyelesaikan tugas. Tampilkan tombol coba lagi |
@@ -401,33 +405,76 @@ Penjelasan field penting:
 - `peringatan_jam`: `true` jika `jenis === "pengingat_jam_tutup"`. Tampilkan badge/peringatan jam kirim (di luar 08.00-20.00 WIB) di UI Kotak Persetujuan.
 - `isi`: selalu teks bahasa Indonesia polos (tidak pernah berupa JSON).
 - `kasbon`: rincian satu kasbon utama terkait `kasbon_id` (tanpa `token_tagihan`), atau `null` bila `kasbon_id` kosong.
-- `kasbon_belum_lunas`: seluruh kasbon berstatus `belum_lunas` milik pelanggan tersebut, urut dari `hari_telat` tertinggi. Memudahkan tampilan ringkasan level 3 dan pemilihan kasbon di Phase 3.
+- `kasbon_belum_lunas`: seluruh kasbon berstatus `belum_lunas` milik pelanggan tersebut, urut dari `hari_telat` tertinggi. Memudahkan tampilan ringkasan level 3 dan pemilihan `kasbon_id` saat mengirim keputusan ke `PATCH /api/draf/:id`.
 
 Error: 400, 401.
 
-## GET /api/health/agent
+## PATCH /api/draf/:id
 
-Pemeriksaan konfigurasi env provider AI di server. Respons tidak memakai bungkus `data`.
+Memproses keputusan pemilik warung di Kotak Persetujuan untuk satu draf berstatus `menunggu`: menyetujui (dengan atau tanpa edit teks pesan), menolak, atau menjalankan salah satu dari 5 tindakan berisiko untuk draf Level 3.
 
-```json
-{ "package": "@juru-tagih/backend-agent", "envTerisi": true }
-```
+Skema permintaan dan respons tersedia di `@juru-tagih/shared` sebagai `skemaInputKeputusanDraf` (`InputKeputusanDraf`) dan `skemaHasilKeputusanDraf` (`HasilKeputusanDraf`).
 
-## Rencana Phase 3: `PATCH /api/draf/:id`
-
-Endpoint ini **belum aktif di Phase 2** dan akan diaktifkan pada Phase 3 untuk menghubungkan tombol Setujui, Edit, dan Tolak di Kotak Persetujuan. Skema Zod (`skemaInputKeputusanDraf`, `skemaHasilKeputusanDraf`) sudah tersedia di `@juru-tagih/shared` agar FE bisa menyiapkan komponen lebih awal.
-
-### Rencana permintaan
+### Permintaan
 
 | Isian | Aturan |
 | --- | --- |
 | `keputusan` | Wajib: `"setujui"` atau `"tolak"` |
-| `isi` | Opsional, teks pesan hasil edit pemilik (maks 2000 karakter) |
-| `tindakan` | Opsional (untuk level 3 saat `keputusan: "setujui"`): `stop_kasbon`, `turunkan_batas`, `minta_bayar_sebagian`, `tagih_langsung`, atau `ikhlaskan`. Tidak boleh diisi saat `"tolak"` |
-| `batas_baru` | Wajib dan hanya boleh diisi saat `tindakan === "turunkan_batas"` (bilangan bulat rupiah, minimal 0) |
-| `kasbon_id` | Opsional, UUID kasbon spesifik (misalnya saat tindakan `ikhlaskan` atau `minta_bayar_sebagian`) |
+| `isi` | Opsional, teks pesan bahasa Indonesia polos hasil edit pemilik (1–2000 karakter). Divalidasi bukan JSON dan lolos pemeriksaan etika sebelum dikirim |
+| `tindakan` | Wajib saat `keputusan: "setujui"` pada draf `jenis: "tindakan_berisiko"` (Level 3): `"stop_kasbon"`, `"turunkan_batas"`, `"minta_bayar_sebagian"`, `"tagih_langsung"`, atau `"ikhlaskan"`. Dilarang diisi saat `keputusan: "tolak"` atau pada draf pesan (`pengingat_jam_tutup`, `pesan_cicilan`, `pesan_penagihan`) |
+| `batas_baru` | Wajib dan hanya boleh diisi saat `tindakan: "turunkan_batas"` (bilangan bulat rupiah, minimal `0`, maksimal `1.000.000.000`) |
+| `kasbon_id` | Opsional, UUID kasbon spesifik milik pelanggan yang sama (dipakai pada `minta_bayar_sebagian` atau `ikhlaskan`; jika dikosongkan memakai `draf.kasbon_id`) |
 
-Contoh menyetujui draf level 2 dengan pesan yang diedit:
+Catatan penting untuk UI:
+
+- Nonaktifkan tombol Setujui/Tolak selama permintaan berjalan. Di server, transisi status draf bersifat atomik (`menunggu` -> `disetujui`/`ditolak` -> `dijalankan`) sehingga klik ganda otomatis ditolak dengan `409 draf_sudah_dikirim` atau `409 draf_ditolak` tanpa mengirim pesan dua kali.
+- Pengiriman pesan yang disetujui pemilik tidak dibatasi jam kirim 08.00–20.00 WIB (termasuk untuk draf `pengingat_jam_tutup`).
+
+### Contoh 1: Setujui draf pesan
+
+#### Tanpa mengedit `isi` (memakai teks bawaan dari draf)
+
+Permintaan:
+
+```json
+{
+  "keputusan": "setujui"
+}
+```
+
+Respons 200:
+
+```json
+{
+  "data": {
+    "draf": {
+      "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "warung_id": "33333333-3333-4333-8333-333333333333",
+      "tugas_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "pelanggan_id": "11111111-1111-4111-8111-111111111111",
+      "kasbon_id": "44444444-4444-4444-8444-444444444444",
+      "jenis": "pesan_cicilan",
+      "isi": "Halo Pak Budi, terima kasih atas cicilan yang sudah dibayarkan. Untuk sisa kasbon beras dan minyak goreng sebesar Rp120.000, apakah nyaman dicicil 2x Rp60.000 atau 3x Rp40.000?",
+      "level": 2,
+      "status": "dijalankan",
+      "dibuat_pada": "2026-12-26T04:00:06+00:00"
+    },
+    "pesan": {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "pelanggan_id": "11111111-1111-4111-8111-111111111111",
+      "kasbon_id": "44444444-4444-4444-8444-444444444444",
+      "draf_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "isi": "Halo Pak Budi, terima kasih atas cicilan yang sudah dibayarkan. Untuk sisa kasbon beras dan minyak goreng sebesar Rp120.000, apakah nyaman dicicil 2x Rp60.000 atau 3x Rp40.000?",
+      "dikirim_pada": "2026-12-26T04:05:00+00:00"
+    },
+    "tindakan_dijalankan": "kirim_pesan"
+  }
+}
+```
+
+#### Dengan mengedit `isi` sebelum mengirim
+
+Permintaan:
 
 ```json
 {
@@ -436,17 +483,7 @@ Contoh menyetujui draf level 2 dengan pesan yang diedit:
 }
 ```
 
-Contoh menyetujui draf level 3 dengan tindakan turunkan batas:
-
-```json
-{
-  "keputusan": "setujui",
-  "tindakan": "turunkan_batas",
-  "batas_baru": 200000
-}
-```
-
-### Rencana respons
+Respons 200:
 
 ```json
 {
@@ -476,5 +513,252 @@ Contoh menyetujui draf level 3 dengan tindakan turunkan batas:
 }
 ```
 
-- Jika `keputusan: "tolak"`, status draf menjadi `"ditolak"`, `pesan` bernilai `null`, dan tidak ada pesan atau perubahan status pelanggan yang dijalankan.
-- Error yang akan muncul di Phase 3: `400`, `401`, `404`, dan `409` (`draf_ditolak`, `draf_sudah_dikirim`, `draf_tanpa_kasbon`, `kasbon_selesai`).
+### Contoh 2: Tolak draf
+
+Tidak ada pesan yang dikirim dan tidak ada perubahan pada data pelanggan maupun kasbon.
+
+Permintaan:
+
+```json
+{
+  "keputusan": "tolak"
+}
+```
+
+Respons 200:
+
+```json
+{
+  "data": {
+    "draf": {
+      "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "warung_id": "33333333-3333-4333-8333-333333333333",
+      "tugas_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "pelanggan_id": "11111111-1111-4111-8111-111111111111",
+      "kasbon_id": "44444444-4444-4444-8444-444444444444",
+      "jenis": "pesan_cicilan",
+      "isi": "Halo Pak Budi, terima kasih atas cicilan yang sudah dibayarkan. Untuk sisa kasbon beras dan minyak goreng sebesar Rp120.000, apakah nyaman dicicil 2x Rp60.000 atau 3x Rp40.000?",
+      "level": 2,
+      "status": "ditolak",
+      "dibuat_pada": "2026-12-26T04:00:06+00:00"
+    },
+    "pesan": null,
+    "tindakan_dijalankan": null
+  }
+}
+```
+
+### Contoh 3: Lima tindakan Level 3 (`jenis: "tindakan_berisiko"`)
+
+#### 3a. `stop_kasbon`
+
+Mengubah `pelanggan.status` menjadi `"dihentikan"` sehingga pelanggan tidak bisa menambah kasbon baru. Tidak ada pesan dikirim.
+
+Permintaan:
+
+```json
+{
+  "keputusan": "setujui",
+  "tindakan": "stop_kasbon"
+}
+```
+
+Respons 200:
+
+```json
+{
+  "data": {
+    "draf": {
+      "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "warung_id": "33333333-3333-4333-8333-333333333333",
+      "tugas_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "pelanggan_id": "77777777-7777-4777-8777-777777777777",
+      "kasbon_id": "88888888-8888-4888-8888-888888888888",
+      "jenis": "tindakan_berisiko",
+      "isi": "Pak Joko sudah 5 kali telat dengan total sisa kasbon Rp500.000. Pilihan tindakan:\n1. Stop kasbon baru\n2. Turunkan batas kasbon\n3. Minta bayar sebagian\n4. Tagih langsung\n5. Ikhlaskan",
+      "level": 3,
+      "status": "dijalankan",
+      "dibuat_pada": "2026-12-26T04:00:07+00:00"
+    },
+    "pesan": null,
+    "tindakan_dijalankan": "stop_kasbon"
+  }
+}
+```
+
+#### 3b. `turunkan_batas`
+
+Mengubah `pelanggan.batas_kasbon` menjadi `batas_baru` (wajib diisi, bilangan bulat rupiah `>= 0`). Tidak ada pesan dikirim.
+
+Permintaan:
+
+```json
+{
+  "keputusan": "setujui",
+  "tindakan": "turunkan_batas",
+  "batas_baru": 200000
+}
+```
+
+Respons 200:
+
+```json
+{
+  "data": {
+    "draf": {
+      "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "warung_id": "33333333-3333-4333-8333-333333333333",
+      "tugas_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "pelanggan_id": "77777777-7777-4777-8777-777777777777",
+      "kasbon_id": "88888888-8888-4888-8888-888888888888",
+      "jenis": "tindakan_berisiko",
+      "isi": "Pak Joko sudah 5 kali telat dengan total sisa kasbon Rp500.000. Pilihan tindakan:\n1. Stop kasbon baru\n2. Turunkan batas kasbon\n3. Minta bayar sebagian\n4. Tagih langsung\n5. Ikhlaskan",
+      "level": 3,
+      "status": "dijalankan",
+      "dibuat_pada": "2026-12-26T04:00:07+00:00"
+    },
+    "pesan": null,
+    "tindakan_dijalankan": "turunkan_batas"
+  }
+}
+```
+
+#### 3c. `minta_bayar_sebagian`
+
+Mengirim pesan sopan meminta pembayaran sebagian ke layar HP pelanggan (simulasi):
+
+- `isi` opsional: jika diisi, pesan dikirim menggunakan teks tersebut (setelah lolos validasi bukan JSON dan etika). Jika **`isi` tidak diisi**, server **tidak** mengirim teks analisis 5 pilihan dari `draf.isi`, melainkan menyusun pesan bahasa Indonesia yang sopan secara otomatis berdasarkan nama pelanggan, barang, dan sisa utang kasbon target.
+- `kasbon_id` opsional: jika dikosongkan memakai `draf.kasbon_id`. Jika diisi UUID kasbon `belum_lunas` lain milik pelanggan tersebut (dari `kasbon_belum_lunas`), server mengirim pesan terkait kasbon yang dipilih dan tetap menandai draf asli menjadi `"dijalankan"`.
+
+Permintaan (tanpa `isi` dan memilih kasbon spesifik):
+
+```json
+{
+  "keputusan": "setujui",
+  "tindakan": "minta_bayar_sebagian",
+  "kasbon_id": "99999999-9999-4999-8999-999999999999"
+}
+```
+
+Respons 200:
+
+```json
+{
+  "data": {
+    "draf": {
+      "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "warung_id": "33333333-3333-4333-8333-333333333333",
+      "tugas_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "pelanggan_id": "77777777-7777-4777-8777-777777777777",
+      "kasbon_id": "88888888-8888-4888-8888-888888888888",
+      "jenis": "tindakan_berisiko",
+      "isi": "Pak Joko sudah 5 kali telat dengan total sisa kasbon Rp500.000. Pilihan tindakan:\n1. Stop kasbon baru\n2. Turunkan batas kasbon\n3. Minta bayar sebagian\n4. Tagih langsung\n5. Ikhlaskan",
+      "level": 3,
+      "status": "dijalankan",
+      "dibuat_pada": "2026-12-26T04:00:07+00:00"
+    },
+    "pesan": {
+      "id": "66666666-6666-4666-8666-666666666667",
+      "pelanggan_id": "77777777-7777-4777-8777-777777777777",
+      "kasbon_id": "99999999-9999-4999-8999-999999999999",
+      "draf_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      "isi": "Halo Pak Joko, untuk kasbon Gas elpiji dan kopi dengan sisa Rp150.000, apakah berkenan membayar sebagian dulu sesuai kemampuan? Link tagihannya terlampir ya, terima kasih.",
+      "dikirim_pada": "2026-12-26T04:06:00+00:00"
+    },
+    "tindakan_dijalankan": "minta_bayar_sebagian"
+  }
+}
+```
+
+#### 3d. `tagih_langsung`
+
+Mencatat bahwa pemilik memilih menagih langsung secara tatap muka. Tidak ada pesan dikirim dan tidak ada perubahan pada data pelanggan maupun kasbon.
+
+Permintaan:
+
+```json
+{
+  "keputusan": "setujui",
+  "tindakan": "tagih_langsung"
+}
+```
+
+Respons 200:
+
+```json
+{
+  "data": {
+    "draf": {
+      "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "warung_id": "33333333-3333-4333-8333-333333333333",
+      "tugas_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "pelanggan_id": "77777777-7777-4777-8777-777777777777",
+      "kasbon_id": "88888888-8888-4888-8888-888888888888",
+      "jenis": "tindakan_berisiko",
+      "isi": "Pak Joko sudah 5 kali telat dengan total sisa kasbon Rp500.000. Pilihan tindakan:\n1. Stop kasbon baru\n2. Turunkan batas kasbon\n3. Minta bayar sebagian\n4. Tagih langsung\n5. Ikhlaskan",
+      "level": 3,
+      "status": "dijalankan",
+      "dibuat_pada": "2026-12-26T04:00:07+00:00"
+    },
+    "pesan": null,
+    "tindakan_dijalankan": "tagih_langsung"
+  }
+}
+```
+
+#### 3e. `ikhlaskan`
+
+Mengubah status kasbon target menjadi `"diikhlaskan"` **tanpa mengubah nilai `sisa`** pada tabel `kasbon` (kasbon yang `diikhlaskan` tidak lagi dihitung ke `total_sisa` pelanggan). `kasbon_id` opsional; jika dikosongkan memakai `draf.kasbon_id`. Tidak ada pesan dikirim.
+
+Permintaan:
+
+```json
+{
+  "keputusan": "setujui",
+  "tindakan": "ikhlaskan",
+  "kasbon_id": "88888888-8888-4888-8888-888888888888"
+}
+```
+
+Respons 200:
+
+```json
+{
+  "data": {
+    "draf": {
+      "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "warung_id": "33333333-3333-4333-8333-333333333333",
+      "tugas_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "pelanggan_id": "77777777-7777-4777-8777-777777777777",
+      "kasbon_id": "88888888-8888-4888-8888-888888888888",
+      "jenis": "tindakan_berisiko",
+      "isi": "Pak Joko sudah 5 kali telat dengan total sisa kasbon Rp500.000. Pilihan tindakan:\n1. Stop kasbon baru\n2. Turunkan batas kasbon\n3. Minta bayar sebagian\n4. Tagih langsung\n5. Ikhlaskan",
+      "level": 3,
+      "status": "dijalankan",
+      "dibuat_pada": "2026-12-26T04:00:07+00:00"
+    },
+    "pesan": null,
+    "tindakan_dijalankan": "ikhlaskan"
+  }
+}
+```
+
+### Error `PATCH /api/draf/:id`
+
+- `400 input_tidak_valid`: body bukan JSON valid, field asing, `keputusan` tidak valid, `isi` kosong / > 2000 karakter / berformat JSON / melanggar etika pesan, `tindakan` kosong pada draf level 3 atau diisi pada draf pesan / saat `tolak`, `batas_baru` tidak valid untuk `turunkan_batas`, atau `kasbon_id` bukan UUID.
+- `401 belum_masuk`: belum login atau sesi habis.
+- `404 tidak_ditemukan`: `id` draf bukan UUID valid, draf tidak ditemukan atau milik warung lain, atau `kasbon_id` tidak ditemukan pada pelanggan tersebut.
+- `409 draf_ditolak`: draf sudah pernah ditolak.
+- `409 draf_sudah_dikirim`: draf sudah dijalankan atau sedang diproses (termasuk saat tombol diklik ganda bersamaan).
+- `409 draf_tanpa_kasbon`: draf tidak memiliki `kasbon_id` saat mengirim pesan atau menjalankan `ikhlaskan` / `minta_bayar_sebagian`.
+- `409 kasbon_selesai`: kasbon target sudah berstatus `lunas` atau `diikhlaskan`.
+- `500 gagal_server`: gangguan server.
+- `503 layanan_belum_siap`: env database server belum disiapkan.
+
+## GET /api/health/agent
+
+Pemeriksaan konfigurasi env provider AI di server. Respons tidak memakai bungkus `data`.
+
+```json
+{ "package": "@juru-tagih/backend-agent", "envTerisi": true }
+```
