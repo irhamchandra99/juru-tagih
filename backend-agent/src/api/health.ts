@@ -1,12 +1,11 @@
 import "server-only";
 import type { Health } from "@juru-tagih/shared";
+import { envAgentSiap } from "../agent/model";
 
 export function GET() {
   const isi: Health = {
     package: "@juru-tagih/backend-agent",
-    envTerisi: Boolean(
-      process.env.GOOGLE_GENERATIVE_AI_API_KEY && process.env.GEMINI_MODEL,
-    ),
+    envTerisi: envAgentSiap(),
   };
   return Response.json(isi);
 }

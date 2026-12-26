@@ -45,24 +45,34 @@ Diuji 2026-12-26 dari laptop ke project Supabase online:
 ### Selesai
 
 - Package `@juru-tagih/backend-agent` beserta struktur foldernya.
-- Pemilihan model Gemini dari env `GEMINI_MODEL` (`model.ts`). Baru lolos typecheck, belum dicoba memanggil Gemini.
-- `GET /api/health/agent`.
+- Pemilihan model AI di `backend-agent/src/agent/model.ts` dan `GET /api/health/agent`: mempertahankan default Gemini (`GOOGLE_GENERATIVE_AI_API_KEY` + `GEMINI_MODEL`) serta menambah dukungan opsional OpenAI-compatible (`AI_BASE_URL` + `AI_API_KEY` + `AI_MODEL` via `@ai-sdk/openai-compatible` 3.0.112). Variabel opsional dicatat di `.env.example` dan `docs/keputusan.md`.
+- Skema Zod dan tipe bersama di `shared/src/agent.ts`, `shared/src/draf.ts`, serta tambahan kode error `kuota_ai_habis` dan `ai_gagal` di `shared/src/error.ts`.
+- Sanitasi privasi (`backend-agent/src/tools/sanitasi.ts`) dan tool pertama `cariKasbonTelat` (`backend-agent/src/tools/cari-kasbon-telat.ts`) yang memanggil `ambilKasbonTelat(supabase)` lalu membuang `token_tagihan` sebelum dikirim ke model AI.
+- Versi awal `POST /api/agent` (`backend-agent/src/api/agent.ts`) dan route tipis `frontend/app/api/agent/route.ts` (`export const maxDuration = 60;`).
 
 ### Belum
 
-- Gemini memanggil 1 tool.
+- Pengujian live pemanggilan model AI terhadap `POST /api/agent` (menunggu env API key & model AI diisi di `frontend/.env.local`).
+- Lima tool lain, kalkulator cicilan & pemeriksa etika, streaming SSE, penyimpanan `tugas_agent`/`langkah_agent`, dan `GET /api/draf` (jadwal Phase 2).
 
 ### Masalah
 
-- API key Gemini dan nama model belum ditentukan.
+- Variabel AI (`GOOGLE_GENERATIVE_AI_API_KEY` + `GEMINI_MODEL` atau `AI_BASE_URL` + `AI_API_KEY` + `AI_MODEL`) di `frontend/.env.local` belum diisi, sehingga uji live baru memverifikasi autentikasi, validasi input, pembacaan data demo Supabase, dan balasan `503 layanan_belum_siap`.
 
 ### Bukti
 
-- `GET /api/health/agent` di dev server lokal membalas 200: `{"package":"@juru-tagih/backend-agent","envTerisi":false}`.
+Diuji 2026-12-26 secara lokal terhadap project Supabase online:
+
+- `npm run lint` (0 warning), `npm run typecheck` (4 workspace), dan `npm run build` lolos, termasuk saat env kosong (`frontend/.env.local` dinonaktifkan sementara).
+- `GET /api/health/data` membalas 200 (`envTerisi: true`) dan `GET /api/health/agent` membalas 200 (`envTerisi: false`).
+- `POST /api/agent` tanpa login membalas 401 `belum_masuk`.
+- Setelah `POST /api/demo/masuk`, `GET /api/pelanggan` membalas 200 (5 pelanggan demo terbaca).
+- `POST /api/agent` dengan instruksi kosong atau key asing membalas 400 `input_tidak_valid`, dan dengan input valid saat env AI kosong membalas 503 `layanan_belum_siap`.
 
 ### Langkah berikutnya
 
-- Siapkan API key, pilih model, lalu buat satu tool percobaan.
+- Isi kredensial AI di `frontend/.env.local` lalu uji live `POST /api/agent` agar model AI benar-benar memanggil `cariKasbonTelat` terhadap data demo.
+- Lanjut ke Phase 2: 6 tool lengkap, streaming SSE, log tahan reload (`GET /api/agent`, `GET /api/agent/:id`), dan `GET /api/draf`.
 
 ## FE
 

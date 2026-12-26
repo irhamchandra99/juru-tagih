@@ -3,10 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { "./api/*": "./src/api/*.ts" },
-  "scripts": { "typecheck": "tsc --noEmit" },
+  "exports": {
+    "./api/*": "./src/api/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "@ai-sdk/google": "^4.0.149",
+    "@ai-sdk/openai-compatible": "^3.0.112",
     "@juru-tagih/backend-data": "0.1.0",
     "@juru-tagih/shared": "0.1.0",
     "ai": "^7.1.20",
