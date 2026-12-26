@@ -60,7 +60,7 @@ export function POST(request: Request) {
         input.data.instruksi,
       );
 
-      return new Response(buatStreamAgent(supabase, tugas), {
+      return new Response(buatStreamAgent(supabase, tugas, request.signal), {
         status: 200,
         headers: HEADER_SSE,
       });

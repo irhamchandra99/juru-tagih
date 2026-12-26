@@ -35,12 +35,12 @@ Semua contoh memakai data fiktif.
 | HTTP JSON | 409 | `kasbon_selesai` | Kasbon target sudah lunas atau sudah diikhlaskan |
 | HTTP JSON | 500 | `gagal_server` | Gangguan server. Tampilkan tombol coba lagi |
 | HTTP JSON | 503 | `layanan_belum_siap` | Env database atau konfigurasi model AI di server belum diisi |
-| Event SSE `error` | 200 (stream) | `ai_gagal` | Model AI gagal menyelesaikan tugas. Tampilkan tombol coba lagi |
-| Event SSE `error` | 200 (stream) | `kuota_ai_habis` | Kuota / batas permintaan AI habis (429). Tampilkan pesan jelas dan tombol coba lagi |
+| Event SSE `error` | 200 (stream) | `ai_gagal` | Model AI gagal, timeout 55 detik, dibatalkan, atau gangguan jaringan/provider. `tugas_agent` otomatis ditandai `"gagal"`; tampilkan tombol coba lagi |
+| Event SSE `error` | 200 (stream) | `kuota_ai_habis` | Kuota / batas permintaan AI habis (429 / `RESOURCE_EXHAUSTED`). `tugas_agent` otomatis ditandai `"gagal"`; tampilkan pesan jelas dan tombol coba lagi |
 
 ## POST /api/agent
 
-Menjalankan satu instruksi penagihan oleh AI agent dan mengirim rencana serta tiap langkah tool secara bertahap lewat SSE (`text/event-stream`). Batas eksekusi route: `maxDuration = 60` detik, maksimal 15 langkah agent per instruksi.
+Menjalankan satu instruksi penagihan oleh AI agent dan mengirim rencana serta tiap langkah tool secara bertahap lewat SSE (`text/event-stream`). Batas eksekusi route: `maxDuration = 60` detik, dengan pengaman timeout internal agent **55 detik** (serta propagasi pembatalan jika klien memutus koneksi) dan maksimal 15 langkah agent per instruksi.
 
 ### Permintaan
 
@@ -132,11 +132,16 @@ data: {"tugas_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","status":"selesai","rin
 
 #### 6. `error`
 
-Event penutup jika eksekusi model AI gagal di tengah stream. Sebelum event ini dikirim, server memperbarui `tugas_agent` menjadi `status: "gagal"` lalu menutup stream. `kode` bernilai `"kuota_ai_habis"` (saat 429 / batas kuota tercapai) atau `"ai_gagal"`.
+Event penutup jika eksekusi model AI gagal di tengah stream, melampaui pengaman timeout internal **55 detik**, dibatalkan oleh klien, atau terkena batas kuota/gangguan provider. Sebelum event ini dikirim dan stream ditutup, server selalu memperbarui baris `tugas_agent` menjadi `status: "gagal"` dengan `ringkasan` berisi pesan error bahasa Indonesia yang aman sehingga tugas tidak pernah tertinggal di status `"berjalan"`.
+
+Kode yang dikirim pada event `error`:
+
+- `"kuota_ai_habis"`: kuota habis atau batas permintaan (429 / `RESOURCE_EXHAUSTED`).
+- `"ai_gagal"`: timeout 55 detik, eksekusi dibatalkan, gangguan jaringan/provider AI, atau kegagalan eksekusi lainnya.
 
 ```text
 event: error
-data: {"tugas_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","kode":"ai_gagal","pesan":"Agent gagal menyelesaikan tugas. Coba lagi."}
+data: {"tugas_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","kode":"ai_gagal","pesan":"Layanan AI terlalu lama merespons (timeout). Coba lagi beberapa saat lagi."}
 ```
 
 ### Contoh membaca stream SSE di browser (`fetch`)

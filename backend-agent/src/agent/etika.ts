@@ -13,25 +13,39 @@ const POLA_ANCAMAN =
 const POLA_PIHAK_KETIGA =
   /\b(keluarga|istri|isteri|suami|anak(?:-anak)?|orang\s+tua|ortu|bapaknya|ibunya|mertua|saudara|kerabat|tetangga|pak\s+rt|bu\s+rt|ketua\s+rt|rt|rw|kelurahan|lurah|kades|kepala\s+desa|warga|masyarakat|kampung|sekampung|medsos|media\s+sosial|sosmed|facebook|fb|instagram|ig|tiktok|twitter|youtube|status\s+wa|story\s+wa|grup\s+wa|group\s+wa|grup\s+whatsapp|group\s+whatsapp|grup\s+warga|papan\s+pengumuman|teman\s+kantor|rekan\s+kerja|atasan|bosnya)\b/i;
 
+const POLA_JSON_OBJEK_TERPOTONG = /^\{\s*"[^"]+"\s*:/;
+const POLA_JSON_ARRAY_TERPOTONG =
+  /^\[\s*(?:\{\s*"[^"]+"\s*:|"[^"]*"\s*(?:,|$)|"[^"\n]*$|-?\d+(?:\.\d+)?\s*,|(?:true|false|null)\s*,)/i;
+
 function adalahJsonObjekAtauArray(teks: string): boolean {
-  if (
-    !(teks.startsWith("{") && teks.endsWith("}")) &&
-    !(teks.startsWith("[") && teks.endsWith("]"))
-  ) {
+  const awalObjek = teks.startsWith("{");
+  const awalArray = teks.startsWith("[");
+  if (!awalObjek && !awalArray) {
     return false;
   }
 
-  try {
-    const hasil = JSON.parse(teks);
-    return typeof hasil === "object" && hasil !== null;
-  } catch {
-    // Tangkap juga objek JSON yang hampir valid atau terpotong seperti {"isi": "..."}
-    return teks.startsWith("{") && /"[^"]+"\s*:/.test(teks);
+  if (
+    (awalObjek && teks.endsWith("}")) ||
+    (awalArray && teks.endsWith("]"))
+  ) {
+    try {
+      const hasil = JSON.parse(teks);
+      if (typeof hasil === "object" && hasil !== null) {
+        return true;
+      }
+    } catch {
+      // Lanjut ke pemeriksaan pola JSON tidak lengkap atau malformed di bawah.
+    }
   }
+
+  if (awalObjek) {
+    return POLA_JSON_OBJEK_TERPOTONG.test(teks);
+  }
+  return POLA_JSON_ARRAY_TERPOTONG.test(teks);
 }
 
 /**
- * Memastikan teks tidak kosong dan bukan berformat JSON ({...}, [...], atau blok ```json).
+ * Memastikan teks tidak kosong dan bukan berformat JSON ({...}, [...], JSON terpotong, atau blok ```json).
  * Semua isi draf dan pesan harus berupa teks bahasa Indonesia biasa.
  */
 export function cekBukanJson(teks: string): HasilEtika {
@@ -51,7 +65,7 @@ export function cekBukanJson(teks: string): HasilEtika {
     };
   }
 
-  const cocokFence = /^```[^\n]*\n([\s\S]*?)\n?```$/.exec(bersih);
+  const cocokFence = /^```[^\n]*\n([\s\S]*?)(?:\n?```)?$/.exec(bersih);
   const kandidat = cocokFence ? cocokFence[1].trim() : bersih;
 
   if (adalahJsonObjekAtauArray(kandidat)) {

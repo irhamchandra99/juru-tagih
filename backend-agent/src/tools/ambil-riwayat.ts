@@ -15,13 +15,15 @@ export const skemaInputAmbilRiwayat = z.object({
 export type InputAmbilRiwayat = z.infer<typeof skemaInputAmbilRiwayat>;
 
 export const DESKRIPSI_AMBIL_RIWAYAT =
-  "Mengambil riwayat pembayaran, daftar kasbon, jumlah keterlambatan, level pelanggan, serta ringkasan cicilan masuk untuk satu pelanggan (tanpa nomor WA maupun token tagihan).";
+  "Mengambil ringkasan riwayat, daftar kasbon belum lunas beserta pembayarannya, jumlah keterlambatan, level pelanggan, serta ringkasan cicilan masuk untuk satu pelanggan (tanpa nomor WA maupun token tagihan).";
 
 export type HasilAmbilRiwayat =
   | { ditemukan: false; alasan: string }
   | {
       ditemukan: true;
       pelanggan: RiwayatPelangganAman;
+      jumlah_kasbon_lunas: number;
+      jumlah_kasbon_diikhlaskan: number;
       jumlah_kasbon_telat_belum_lunas: number;
       total_sisa_kasbon_telat: number;
       total_terbayar_kasbon_telat: number;
@@ -29,8 +31,10 @@ export type HasilAmbilRiwayat =
     };
 
 /**
- * Mengambil riwayat satu pelanggan beserta ringkasan cicilan masuk pada kasbon
- * telat yang belum lunas, tanpa nomor_wa dan tanpa token_tagihan.
+ * Mengambil riwayat satu pelanggan tanpa nomor_wa dan tanpa token_tagihan.
+ * Hanya kasbon `belum_lunas` (termasuk seluruh cicilannya) yang disertakan di
+ * `pelanggan.kasbon` agar payload ke LLM ringkas; kasbon selesai diringkas
+ * lewat `jumlah_kasbon_lunas` dan `jumlah_kasbon_diikhlaskan`.
  */
 export async function eksekusiAmbilRiwayat(
   supabase: SupabaseClient,
@@ -44,10 +48,28 @@ export async function eksekusiAmbilRiwayat(
     };
   }
 
-  const pelanggan = skemaRiwayatPelangganAman.parse(mentah);
-  const kasbonTelatBelumLunas = pelanggan.kasbon.filter(
-    (k) => k.status === "belum_lunas" && k.telat,
-  );
+  const pelangganLengkap = skemaRiwayatPelangganAman.parse(mentah);
+
+  let jumlahKasbonLunas = 0;
+  let jumlahKasbonDiikhlaskan = 0;
+  const kasbonBelumLunas: RiwayatPelangganAman["kasbon"] = [];
+
+  for (const kasbon of pelangganLengkap.kasbon) {
+    if (kasbon.status === "belum_lunas") {
+      kasbonBelumLunas.push(kasbon);
+    } else if (kasbon.status === "lunas") {
+      jumlahKasbonLunas += 1;
+    } else {
+      jumlahKasbonDiikhlaskan += 1;
+    }
+  }
+
+  const pelanggan: RiwayatPelangganAman = {
+    ...pelangganLengkap,
+    kasbon: kasbonBelumLunas,
+  };
+
+  const kasbonTelatBelumLunas = kasbonBelumLunas.filter((k) => k.telat);
 
   const totalSisaKasbonTelat = kasbonTelatBelumLunas.reduce(
     (jumlah, k) => jumlah + k.sisa,
@@ -62,6 +84,8 @@ export async function eksekusiAmbilRiwayat(
   return {
     ditemukan: true,
     pelanggan,
+    jumlah_kasbon_lunas: jumlahKasbonLunas,
+    jumlah_kasbon_diikhlaskan: jumlahKasbonDiikhlaskan,
     jumlah_kasbon_telat_belum_lunas: kasbonTelatBelumLunas.length,
     total_sisa_kasbon_telat: totalSisaKasbonTelat,
     total_terbayar_kasbon_telat: totalTerbayarKasbonTelat,

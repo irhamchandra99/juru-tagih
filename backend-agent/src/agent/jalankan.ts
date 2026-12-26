@@ -1,16 +1,18 @@
 import "server-only";
 import { catatError } from "@juru-tagih/backend-data/api/respons";
-import type { EventAgent, KodeError, TugasAgent } from "@juru-tagih/shared";
+import type { EventAgent, TugasAgent } from "@juru-tagih/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { APICallError, RetryError, stepCountIs, streamText } from "ai";
+import { stepCountIs, streamText } from "ai";
 import { perbaruiTugasAgent } from "../queries/agent";
 import { buatSemuaTool } from "../tools";
 import { bersihkanDataRahasia } from "../tools/sanitasi";
+import { catatErrorAi } from "./errors";
 import { ambilModel } from "./model";
 import { buatSystemPrompt } from "./prompt";
 
 const ENCODER = new TextEncoder();
 const BATAS_LANGKAH_AGENT = 15;
+const BATAS_WAKTU_AGENT_MS = 55_000;
 const RINGKASAN_BAWAAN =
   "Tugas selesai diproses. Periksa log langkah dan kotak persetujuan untuk rinciannya.";
 
@@ -23,55 +25,16 @@ function formatSse(event: EventAgent["event"], data: unknown): Uint8Array {
   return ENCODER.encode(`event: ${event}\ndata: ${JSON.stringify(aman)}\n\n`);
 }
 
-function apakahErrorKuota(error: unknown, kedalaman = 0): boolean {
-  if (kedalaman > 4 || error == null) return false;
-  if (RetryError.isInstance(error)) {
-    return (
-      apakahErrorKuota(error.lastError, kedalaman + 1) ||
-      error.errors.some((item) => apakahErrorKuota(item, kedalaman + 1))
-    );
-  }
-  if (APICallError.isInstance(error)) {
-    if (error.statusCode === 429) return true;
-    const gabungan = `${error.message} ${error.responseBody ?? ""}`.toLowerCase();
-    return /resource_exhausted|quota|rate.?limit|too many requests|429/.test(
-      gabungan,
-    );
-  }
-  if (typeof error === "object") {
-    if ("statusCode" in error && error.statusCode === 429) return true;
-    if ("status" in error && error.status === 429) return true;
-    if (
-      "cause" in error &&
-      error.cause !== error &&
-      apakahErrorKuota(error.cause, kedalaman + 1)
-    ) {
-      return true;
-    }
-  }
-  if (error instanceof Error) {
-    return /resource_exhausted|quota|rate.?limit|too many requests/.test(
-      error.message.toLowerCase(),
-    );
-  }
-  return false;
+function buatErrorTimeout(): Error {
+  const error = new Error("Batas waktu eksekusi agent terlampaui.");
+  error.name = "TimeoutError";
+  return error;
 }
 
-function klasifikasiErrorAgent(error: unknown): {
-  kode: KodeError;
-  pesan: string;
-} {
-  if (apakahErrorKuota(error)) {
-    return {
-      kode: "kuota_ai_habis",
-      pesan:
-        "Kuota layanan AI sedang habis atau batas permintaan tercapai. Coba lagi beberapa saat lagi.",
-    };
-  }
-  return {
-    kode: "ai_gagal",
-    pesan: "Agent gagal menyelesaikan tugas. Coba lagi.",
-  };
+function buatErrorBatal(): Error {
+  const error = new Error("Eksekusi agent dibatalkan.");
+  error.name = "AbortError";
+  return error;
 }
 
 /**
@@ -81,11 +44,35 @@ function klasifikasiErrorAgent(error: unknown): {
 export function buatStreamAgent(
   supabase: SupabaseClient,
   tugas: TugasAgent,
+  signal?: AbortSignal,
 ): ReadableStream<Uint8Array> {
   let streamTertutup = false;
+  let karenaTimeout = false;
+  const controllerAbort = new AbortController();
+
+  function hentikanDenganAlasan(error: Error) {
+    if (!controllerAbort.signal.aborted) {
+      controllerAbort.abort(error);
+    }
+  }
 
   return new ReadableStream<Uint8Array>({
     async start(controller) {
+      const saatSinyalLuarBatal = () => {
+        hentikanDenganAlasan(buatErrorBatal());
+      };
+
+      if (signal?.aborted) {
+        saatSinyalLuarBatal();
+      } else {
+        signal?.addEventListener("abort", saatSinyalLuarBatal, { once: true });
+      }
+
+      const timerBatasWaktu = setTimeout(() => {
+        karenaTimeout = true;
+        hentikanDenganAlasan(buatErrorTimeout());
+      }, BATAS_WAKTU_AGENT_MS);
+
       function kirimSse<T extends keyof DataEventAgent>(
         event: T,
         data: DataEventAgent[T],
@@ -129,6 +116,10 @@ export function buatStreamAgent(
       });
 
       try {
+        if (controllerAbort.signal.aborted) {
+          throw karenaTimeout ? buatErrorTimeout() : buatErrorBatal();
+        }
+
         const { tools, ambilJumlahLangkah, ambilJumlahDraf } = buatSemuaTool(
           supabase,
           {
@@ -158,6 +149,7 @@ export function buatStreamAgent(
           prompt: tugas.instruksi,
           tools,
           stopWhen: stepCountIs(BATAS_LANGKAH_AGENT),
+          abortSignal: controllerAbort.signal,
           onError: () => {
             // Error ditangani terpusat di blok catch lewat part.type === "error".
           },
@@ -192,10 +184,14 @@ export function buatStreamAgent(
             case "error":
               throw part.error;
             case "abort":
-              throw new Error("Eksekusi agent dibatalkan.");
+              throw karenaTimeout ? buatErrorTimeout() : buatErrorBatal();
             default:
               break;
           }
+        }
+
+        if (controllerAbort.signal.aborted) {
+          throw karenaTimeout ? buatErrorTimeout() : buatErrorBatal();
         }
 
         let ringkasan = teksTerakhir;
@@ -224,13 +220,13 @@ export function buatStreamAgent(
           draf_dibuat: ambilJumlahDraf(),
         });
       } catch (error) {
-        catatError("POST /api/agent stream", error);
-        const { kode, pesan } = klasifikasiErrorAgent(error);
+        const errorFinal = karenaTimeout ? buatErrorTimeout() : error;
+        const hasilError = catatErrorAi("POST /api/agent stream", errorFinal);
 
         try {
           await perbaruiTugasAgent(supabase, tugas.id, {
             status: "gagal",
-            ringkasan: pesan,
+            ringkasan: hasilError.pesan,
           });
         } catch (errorPerbarui) {
           catatError("POST /api/agent perbarui gagal", errorPerbarui);
@@ -238,15 +234,18 @@ export function buatStreamAgent(
 
         kirimSse("error", {
           tugas_id: tugas.id,
-          kode,
-          pesan,
+          kode: hasilError.kode,
+          pesan: hasilError.pesan,
         });
       } finally {
+        clearTimeout(timerBatasWaktu);
+        signal?.removeEventListener("abort", saatSinyalLuarBatal);
         tutupStream();
       }
     },
     cancel() {
       streamTertutup = true;
+      hentikanDenganAlasan(buatErrorBatal());
     },
   });
 }
