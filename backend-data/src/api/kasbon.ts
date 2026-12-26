@@ -16,10 +16,8 @@ export function POST(request: Request) {
         return balasData(await tambahKasbon(supabase, input.data), 201);
       } catch (error) {
         const respons = balasErrorSql(error, {
-          JT400: "Janji bayar tidak boleh sebelum hari ini.",
-          JT404: "Pelanggan tidak ditemukan.",
-          JT410: "Kasbon baru untuk pelanggan ini sedang dihentikan.",
-          JT411: "Total utang akan melewati batas kasbon pelanggan ini.",
+          input_tidak_valid: "Janji bayar tidak boleh sebelum hari ini.",
+          tidak_ditemukan: "Pelanggan tidak ditemukan.",
         });
         if (respons) return respons;
         throw error;

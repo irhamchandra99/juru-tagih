@@ -4,5 +4,6 @@ export * from "./input";
 export * from "./kasbon";
 export * from "./level";
 export * from "./pelanggan";
+export * from "./pesan";
 export * from "./tagihan";
 export * from "./uang";
