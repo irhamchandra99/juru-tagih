@@ -6,26 +6,39 @@ Terakhir diperbarui: 2026-12-26
 
 ### Selesai
 
-- Package `@juru-tagih/backend-data` beserta struktur foldernya.
-- Kode client Supabase untuk sesi pengguna (`sesi.ts`) dan client admin khusus server (`admin.ts`). Baru lolos typecheck, belum dicoba ke project Supabase.
-- `GET /api/health/data`.
+- Package `@juru-tagih/backend-data` beserta struktur foldernya, client Supabase sesi dan admin, serta `GET /api/health/data`.
+- Delapan tabel PRD, index, hak akses, dan Row Level Security sudah terpasang di project Supabase online.
+- Level pelanggan dihitung di SQL lewat view `ringkasan_pelanggan`.
+- Data demo lewat `npm run seed:demo`: satu akun, satu warung, 5 pelanggan, 15 kasbon, 10 pembayaran.
+- Skema Zod dan tipe untuk pelanggan, kasbon, dan bentuk error di `shared/`.
+- `GET /api/pelanggan`, `POST /api/demo/masuk`, dan `frontend/proxy.ts` untuk menyegarkan sesi.
 
 ### Belum
 
-- Tabel, Row Level Security, data dummy, dan akun demo.
-- Penyegaran sesi login lewat `proxy.ts`.
+- API lain di PRD. Jadwalnya phase 2 dan 3.
+- Pembayaran belum otomatis mengurangi `kasbon.sisa`. Dikerjakan bersama API bayar simulasi.
+- Belum diuji di Vercel, karena web belum di-deploy.
 
 ### Masalah
 
-- Project Supabase belum ada, jadi koneksi belum bisa diuji.
+- Tidak ada yang menghambat.
+- `DEMO_EMAIL` dan `DEMO_PASSWORD` belum ditulis di tabel env README.
 
 ### Bukti
 
-- `GET /api/health/data` di dev server lokal membalas 200: `{"package":"@juru-tagih/backend-data","envTerisi":false}`.
+Diuji 2026-12-26 dari laptop ke project Supabase online:
+
+- Seed dijalankan dua kali, jumlah data tetap sama dan data warung lain tidak terhapus.
+- Bu Sari level 1, Pak Budi level 2, Pak Joko level 3, Bu Rina dan Pak Dedi level 0.
+- User kedua tidak bisa membaca data warung demo di semua tabel, dan percobaan mengubah atau menambah datanya gagal. User tes sudah dihapus.
+- Tanpa login, semua tabel dan view menolak akses, dan `GET /api/pelanggan` membalas 401.
+- Setelah masuk akun demo, `GET /api/pelanggan` mengembalikan 5 pelanggan. Sesi tetap ada di request berikutnya, juga setelah token kedaluwarsa disegarkan.
+- `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
 
 ### Langkah berikutnya
 
-- Buat project Supabase, lalu tulis migration tabel sesuai PRD.
+- Phase 2: API tambah pelanggan, detail pelanggan, tambah kasbon, dan rincian tagihan.
+- Isi env yang sama di Vercel saat deploy.
 
 ## BE Agent
 
