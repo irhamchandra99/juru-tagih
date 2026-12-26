@@ -65,6 +65,8 @@ docs/           PRD, keputusan, laporan
 | `SUPABASE_SECRET_KEY` | Client admin di server, melewati Row Level Security | Ya |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Akses Gemini API | Ya |
 | `GEMINI_MODEL` | Nama model Gemini | Tidak |
+| `DEMO_EMAIL` | Email akun demo, untuk seed dan tombol masuk demo | Ya |
+| `DEMO_PASSWORD` | Password akun demo, hanya dibaca di server | Ya |
 
 Letakkan `.env.local` di folder **`frontend/`**, bukan di root, karena Next.js membaca env dari folder tempat aplikasinya berada:
 

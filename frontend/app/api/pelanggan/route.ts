@@ -1,1 +1,1 @@
-export { GET } from "@juru-tagih/backend-data/api/pelanggan";
+export { GET, POST } from "@juru-tagih/backend-data/api/pelanggan";

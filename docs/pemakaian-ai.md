@@ -4,3 +4,4 @@
 | --- | --- | --- | --- | --- |
 | 2026-12-26 | Claude Code (Claude Opus 5.6) | Menyiapkan struktur folder, konfigurasi stack, aturan ESLint, endpoint health, halaman awal, dokumen awal, dan salinan PRD ke Markdown | Seluruh repo | |
 | 2026-12-26 | Claude Code (Claude Opus 5.6) | Menulis dan menguji migration, RLS, hitungan level, seed demo, skema bersama, API pelanggan, login demo, dan penyegaran sesi | BE Data, `shared/`, `frontend/app/api/`, `frontend/proxy.ts` | |
+| 2026-12-26 | Claude Code (Claude Opus 5.6) | Menulis dan menguji pembayaran atomik, API pelanggan, kasbon, dan tagihan, query untuk BE Agent, serta dokumentasi API | BE Data, `shared/`, `frontend/app/api/`, `docs/api.md`, baris env di README | |

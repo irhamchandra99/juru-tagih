@@ -1,7 +1,7 @@
 import "server-only";
 import { envSesi } from "../supabase/env";
 import { buatClientSesi } from "../supabase/sesi";
-import { balasData, balasError } from "./respons";
+import { balasData, balasError, catatError } from "./respons";
 
 /** Masuk ke akun demo. Email dan password hanya dibaca di server. */
 export async function POST() {
@@ -17,7 +17,7 @@ export async function POST() {
     if (error) throw error;
     return balasData({ masuk: true });
   } catch (error) {
-    console.error("POST /api/demo/masuk gagal:", error);
+    catatError("POST /api/demo/masuk", error);
     return balasError(500, "gagal_server", "Gagal masuk ke akun demo. Coba lagi.");
   }
 }
