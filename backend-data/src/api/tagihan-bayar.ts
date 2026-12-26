@@ -28,9 +28,9 @@ export async function POST(
     );
   } catch (error) {
     const respons = balasErrorSql(error, {
-      JT400: "Nominal tidak boleh melebihi sisa utang.",
-      JT404: "Tagihan tidak ditemukan.",
-      JT409: "Tagihan ini sudah selesai, jadi tidak perlu dibayar lagi.",
+      input_tidak_valid: "Nominal tidak boleh melebihi sisa utang.",
+      tidak_ditemukan: "Tagihan tidak ditemukan.",
+      kasbon_selesai: "Tagihan ini sudah selesai, jadi tidak perlu dibayar lagi.",
     });
     if (respons) return respons;
     catatError("POST /api/tagihan/:token/bayar", error);
