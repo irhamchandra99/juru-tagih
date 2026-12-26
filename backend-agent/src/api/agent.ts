@@ -1,29 +1,33 @@
 import "server-only";
 import { bacaInput, denganSesi } from "@juru-tagih/backend-data/api/bantu";
 import { balasData, balasError } from "@juru-tagih/backend-data/api/respons";
+import { ambilWarungId } from "@juru-tagih/backend-data/queries/warung";
 import { skemaInputAgent } from "@juru-tagih/shared";
-import { generateText, stepCountIs } from "ai";
-import { ambilModel, envAgentSiap } from "../agent/model";
-import { buatToolCariKasbonTelat } from "../tools/cari-kasbon-telat";
-import { bersihkanDataRahasia } from "../tools/sanitasi";
+import { buatStreamAgent } from "../agent/jalankan";
+import { envAgentSiap } from "../agent/model";
+import { ambilDaftarTugas, buatTugasAgent } from "../queries/agent";
 
-const SYSTEM_PROMPT_PHASE_1 = [
-  "Kamu adalah asisten penagihan kasbon warung Juru Tagih.",
-  "Untuk setiap instruksi tentang kasbon atau penagihan, panggil tool cariKasbonTelat terlebih dahulu untuk membaca data nyata dari database.",
-  "Jangan pernah mengarang nama pelanggan, barang, atau nominal utang.",
-  "Setelah membaca hasil tool, berikan ringkasan singkat dan sopan dalam bahasa Indonesia tentang siapa saja yang telat beserta level dan sisa utangnya.",
-].join(" ");
-
-type LangkahAwal = {
-  urutan: number;
-  nama_tool: string;
-  input: unknown;
-  hasil: unknown;
+const HEADER_SSE = {
+  "Content-Type": "text/event-stream; charset=utf-8",
+  "Cache-Control": "private, no-cache, no-transform",
+  Connection: "keep-alive",
 };
 
+/** Mengambil daftar tugas agent terbaru milik warung pengguna yang login. */
+export function GET() {
+  return denganSesi(
+    "GET /api/agent",
+    "Gagal memuat daftar tugas agent.",
+    async (supabase) => {
+      const daftar = await ambilDaftarTugas(supabase);
+      return balasData(daftar);
+    },
+  );
+}
+
 /**
- * Versi awal POST /api/agent (Phase 1): menerima 1 instruksi, memanggil tool
- * cariKasbonTelat lewat model AI aktif, lalu mengembalikan ringkasan dan log langkah.
+ * Menjalankan instruksi AI agent untuk warung aktif dan mengirim progres
+ * langkah demi langkah lewat stream SSE (`text/event-stream`).
  */
 export function POST(request: Request) {
   return denganSesi(
@@ -41,34 +45,24 @@ export function POST(request: Request) {
         );
       }
 
-      const langkah: LangkahAwal[] = [];
-      let urutan = 0;
+      const warungId = await ambilWarungId(supabase);
+      if (!warungId) {
+        return balasError(
+          404,
+          "tidak_ditemukan",
+          "Akun ini belum punya warung.",
+        );
+      }
 
-      const hasil = await generateText({
-        model: ambilModel(),
-        system: SYSTEM_PROMPT_PHASE_1,
-        prompt: input.data.instruksi,
-        tools: {
-          cariKasbonTelat: buatToolCariKasbonTelat(
-            supabase,
-            (namaTool, inputTool, hasilTool) => {
-              urutan += 1;
-              langkah.push({
-                urutan,
-                nama_tool: namaTool,
-                input: bersihkanDataRahasia(inputTool),
-                hasil: bersihkanDataRahasia(hasilTool),
-              });
-            },
-          ),
-        },
-        stopWhen: stepCountIs(5),
-      });
+      const tugas = await buatTugasAgent(
+        supabase,
+        warungId,
+        input.data.instruksi,
+      );
 
-      return balasData({
-        instruksi: input.data.instruksi,
-        ringkasan: hasil.text,
-        langkah,
+      return new Response(buatStreamAgent(supabase, tugas), {
+        status: 200,
+        headers: HEADER_SSE,
       });
     },
   );
