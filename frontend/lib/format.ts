@@ -1,0 +1,47 @@
+const ZONA = "Asia/Jakarta";
+
+const angkaBulat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
+const angkaRibu = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
+const angkaJuta = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
+
+const tanggalPendek = new Intl.DateTimeFormat("id-ID", {
+  timeZone: ZONA,
+  day: "numeric",
+  month: "long",
+});
+const tanggalLengkap = new Intl.DateTimeFormat("id-ID", {
+  timeZone: ZONA,
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const tahun = new Intl.DateTimeFormat("en-US", {
+  timeZone: ZONA,
+  year: "numeric",
+});
+
+/** 120000 menjadi "Rp120.000", -30000 menjadi "−Rp30.000". */
+export function formatRupiah(nominal: number) {
+  const tanda = nominal < 0 ? "−" : "";
+  return `${tanda}Rp${angkaBulat.format(Math.abs(nominal))}`;
+}
+
+/** 120000 menjadi "120 rb", 1075000 menjadi "1,08 jt". Hanya untuk nota gantung. */
+export function formatRupiahPendek(nominal: number) {
+  const tanda = nominal < 0 ? "−" : "";
+  const nilai = Math.abs(nominal);
+  if (nilai < 1_000) return `${tanda}${angkaBulat.format(nilai)}`;
+  // Mulai 999.950, pembulatan satu desimal menghasilkan "1.000 rb".
+  if (nilai < 999_950) return `${tanda}${angkaRibu.format(nilai / 1_000)} rb`;
+  return `${tanda}${angkaJuta.format(nilai / 1_000_000)} jt`;
+}
+
+/**
+ * "22 Desember", ditambah tahun kalau bukan tahun ini menurut WIB.
+ * Menerima tanggal saja ("2026-12-22") atau waktu lengkap dari API.
+ */
+export function formatTanggal(tanggal: string | Date, sekarang = new Date()) {
+  const waktu = new Date(tanggal);
+  const tahunIni = tahun.format(waktu) === tahun.format(sekarang);
+  return (tahunIni ? tanggalPendek : tanggalLengkap).format(waktu);
+}

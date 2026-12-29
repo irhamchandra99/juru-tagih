@@ -107,7 +107,9 @@ Semua di `frontend/components/`, dipakai ulang, tidak digambar ulang per halaman
 Database tidak menyimpan gambar, jadi wajah **ditentukan dari nama**, tanpa mengubah API:
 
 - Lima nama demo dipetakan tetap seperti di gambar: Pak Joko, Pak Budi, Bu Sari, Pak Dedi, Bu Rina.
-- Nama lain: sapaan `Bu`, `Ibu`, `Mbak`, `Mak` memakai kelompok wajah perempuan. `Pak`, `Bapak`, `Mas`, `Bang` memakai kelompok laki-laki. Pilih di dalam kelompok dengan hash nama supaya selalu sama.
+- Wajah kelima nama demo tidak dipakai nama lain. Nama lain memakai empat wajah yang tersisa:
+  - Sapaan `Bu`, `Ibu`, `Mbak`, `Mak`: wajah kerudung hijau toska.
+  - Sapaan `Pak`, `Bapak`, `Mas`, `Bang`: topi hijau, rambut hitam, atau peci berbaju biru. Dipilih dengan hash nama supaya selalu sama.
 - Tanpa sapaan yang dikenal: inisial di lingkaran kuning.
 
 ## Layar

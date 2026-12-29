@@ -2,128 +2,228 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * Hanya ada tema terang. Baris ini tetap diperlukan: tanpa itu, kelas `dark:`
+ * bawaan shadcn mengikuti tema gelap perangkat. Kelas `.dark` tidak pernah dipasang.
+ */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+
+  --color-biru: var(--biru);
+  --color-biru-tua: var(--biru-tua);
+  --color-biru-pusat: var(--biru-pusat);
+  --color-biru-pucat: var(--biru-pucat);
+  --color-latar: var(--latar);
+  --color-kertas: var(--kertas);
+  --color-garis: var(--garis);
+  --color-garis-isian: var(--garis-isian);
+  --color-tinta: var(--tinta);
+  --color-tinta-redup: var(--tinta-redup);
+  --color-tinta-mati: var(--tinta-mati);
+  --color-ikon-redup: var(--ikon-redup);
+  --color-kuning: var(--kuning);
+  --color-merah: var(--merah);
+  --color-merah-pucat: var(--merah-pucat);
+  --color-amber: var(--amber);
+  --color-amber-pucat: var(--amber-pucat);
+  --color-hijau: var(--hijau);
+  --color-hijau-pucat: var(--hijau-pucat);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --shadow-kertas: 0 10px 20px rgba(6, 32, 110, 0.2);
+  --shadow-menu: 0 8px 24px rgba(10, 47, 134, 0.16);
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-}
+  color-scheme: light;
 
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+  --biru: #1155d9;
+  --biru-tua: #0a3bb8;
+  --biru-pusat: #2b7deb;
+  --biru-pucat: #edf4ff;
+  --latar: #eff4fc;
+  --kertas: #ffffff;
+  --garis: #d5e2f5;
+  --garis-isian: #b9cdeb;
+  --tinta: #101828;
+  --tinta-redup: #5a6577;
+  --tinta-mati: #3f5577; /* Teks tombol nonaktif */
+  --ikon-redup: #98a2b3; /* Ikon menu yang tidak aktif */
+  --kuning: #ffc83d;
+  --merah: #b42318;
+  --merah-pucat: #fdecea;
+  --amber: #8a4b00;
+  --amber-pucat: #fff1dc;
+  --hijau: #0b7a3b;
+  --hijau-pucat: #e2f8e9;
+
+  --kilau: radial-gradient(
+    130% 62% at 104% -6%,
+    rgba(158, 190, 255, 0.44) 0%,
+    rgba(158, 190, 255, 0.16) 42%,
+    rgba(158, 190, 255, 0) 68%
+  );
+  --gradasi:
+    var(--kilau),
+    linear-gradient(
+      180deg,
+      #0f4bd8 0%,
+      #1553de 28%,
+      #2467e7 45%,
+      #5e9cf1 60%,
+      #9cc7f8 75%,
+      #cfe4fc 90%,
+      #eff4fc 100%
+    );
+  --gradasi-masuk:
+    var(--kilau),
+    linear-gradient(
+      180deg,
+      #0f4bd8 0%,
+      #1553de 40%,
+      #1f5fe2 70%,
+      #2c6ce6 83%,
+      #7db2f5 91%,
+      #d3e6fc 100%
+    );
+
+  /* Ruang aman untuk layar berponi dan menu melayang */
+  --jarak-atas: max(18px, calc(env(safe-area-inset-top) + 8px));
+  --jarak-menu: max(16px, calc(env(safe-area-inset-bottom) + 8px));
+
+  /* Token shadcn */
+  --background: var(--latar);
+  --foreground: var(--tinta);
+  --card: var(--kertas);
+  --card-foreground: var(--tinta);
+  --popover: var(--kertas);
+  --popover-foreground: var(--tinta);
+  --primary: var(--biru);
+  --primary-foreground: var(--kertas);
+  --secondary: var(--biru-pucat);
+  --secondary-foreground: var(--tinta);
+  --muted: var(--biru-pucat);
+  --muted-foreground: var(--tinta-redup);
+  --accent: var(--biru-pucat);
+  --accent-foreground: var(--tinta);
+  --destructive: var(--merah);
+  --border: var(--garis);
+  --input: var(--garis-isian);
+  --ring: var(--biru);
+  --radius: 0.625rem;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
-  body {
-    @apply bg-background text-foreground;
-    }
+  }
   html {
     @apply font-sans;
-    }
+  }
+  body {
+    @apply bg-background text-foreground text-[15px] leading-[1.45] tracking-[-0.01em];
+  }
+  :focus-visible {
+    outline: 2px solid var(--biru);
+    outline-offset: 2px;
+  }
+}
+
+/* Bisa digeser ke samping tanpa batang gulir */
+@utility geser {
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Benda kertas. SVG-nya potongan dari docs/desain/*.html yang diulang,
+ * supaya mengikuti ukuran isi.
+ */
+@layer components {
+  /*
+   * Jarak antar-ring tetap 36px dan deretnya di tengah, jadi tidak ada ring
+   * yang terpotong. Browser tanpa round() memakai `space` untuk meratakannya.
+   */
+  .ring-buku {
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    width: 30px;
+    height: 100%;
+    height: round(down, 100% + 8px, 36px);
+    transform: translateY(-50%);
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='36' viewBox='0 0 30 36'%3E%3Ccircle cx='22' cy='18' r='5' fill='%230A3BB8'/%3E%3Crect x='1' y='14.5' width='23' height='7' rx='3.5' fill='%23D5E2F5'/%3E%3Crect x='3' y='16' width='17' height='2' rx='1' fill='%23FFFFFF'/%3E%3C/svg%3E")
+      center / 30px 36px no-repeat space;
+  }
+
+  /* Pola sobekan berulang tiap 96px, diambil dari x=91 sampai 187 */
+  .tepi-sobekan {
+    height: 16px;
+    margin-bottom: -0.5px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='16' viewBox='91 0 96 16'%3E%3Cpath fill='%23FFFFFF' d='M81 16V7a5 5 0 0 0 10 0V2L105 2V7a5 5 0 0 0 10 0V4L129 5V7a5 5 0 0 0 10 0V1L153 1V7a5 5 0 0 0 10 0V5L177 4V7a5 5 0 0 0 10 0V2L201 2V16Z'/%3E%3C/svg%3E") -5px
+      0 / 96px 16px repeat-x;
+  }
+
+  /* Garis tulis untuk isi surat. Jangan digabung dengan kelas ukuran teks. */
+  .garis-surat {
+    font-size: 16px;
+    line-height: 30px;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0 28.5px,
+      var(--garis) 28.5px 30px
+    );
+  }
+
+  /* Satu lengkungan 380px untuk lima nota: tinggi 26 di paku, 40 di tengah */
+  .tali-nota {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='80' viewBox='0 0 380 80'%3E%3Cpath fill='none' stroke='%23FFFFFF' stroke-width='2.5' d='M-380 26Q-190 54 0 26Q190 54 380 26Q570 54 760 26'/%3E%3C/svg%3E")
+      5px 0 / 380px 80px repeat-x;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }

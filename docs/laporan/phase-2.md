@@ -94,20 +94,30 @@ Diuji 2026-12-26 secara lokal terhadap build production (`next start`) dan proje
 
 ### Selesai
 
--
+- Token warna, dua gradasi, dan huruf dari `frontend/DESIGN.md` di `app/globals.css`, dipetakan ke token shadcn. Tema gelap dihapus. `viewportFit: "cover"` di `app/layout.tsx`.
+- Komponen bersama di `frontend/components/`: wajah, turus, logo, halaman buku, lembar sobekan, nota gantung dan talinya, cap lunas, menu bawah, menu samping, kepala layar, tombol, dan isian garis.
+- `lib/format.ts` (rupiah, rupiah pendek, tanggal WIB) dan `lib/nama.ts` (sapaan).
+- Halaman contoh `/gaya`, hanya ada saat pengembangan.
 
 ### Belum
 
--
+- Semua halaman yang memakai data: Masuk, Beranda, Catat, Pelanggan, Agent, Izin, Pembeli, dan Tagihan.
+- Gerak dari tabel Gerak, selain tombol yang mengecil saat ditekan.
+- Pemeriksaan di HP sungguhan, termasuk ruang aman layar berponi.
 
 ### Masalah
 
--
+- Alamat di menu masih membalas 404 sampai halamannya dibuat.
 
 ### Bukti
 
--
+Diuji 2026-12-29 secara lokal:
+
+- `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
+- `/gaya` membalas 200 di server dev dan 404 di `next start`.
+- `/gaya` dilihat di Chrome headless pada lebar 360, 390, dan 1280 px: tanpa geser samping, tanpa error di console, dan semua tombol serta tautan minimal 44 px.
+- Nota bisa dipilih, tombol nonaktif selama memproses, dan wajah berubah mengikuti nama yang diketik.
 
 ### Langkah berikutnya
 
--
+- Masuk, kerangka `(warung)`, Beranda, dan reset demo.
