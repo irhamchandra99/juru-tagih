@@ -3,7 +3,8 @@
 import { useState } from "react";
 
 import { IsianGaris } from "@/components/isian-garis";
-import { TaliNota, type DataNota } from "@/components/nota-gantung";
+import type { DataNota } from "@/components/nota-gantung";
+import { TaliNota } from "@/components/tali-nota";
 import { Tombol } from "@/components/tombol";
 import { Wajah } from "@/components/wajah";
 

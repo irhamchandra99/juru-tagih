@@ -46,6 +46,12 @@ export function formatTanggal(tanggal: string | Date, sekarang = new Date()) {
   return (tahunIni ? tanggalPendek : tanggalLengkap).format(waktu);
 }
 
+/** "6280000000002" menjadi "0800-0000-0002". */
+export function formatNomorWa(nomor: string) {
+  const lokal = nomor.replace(/^\+?62/, "0");
+  return lokal.replace(/^(\d{4})(\d{4})(\d+)$/, "$1-$2-$3");
+}
+
 const bulanTahun = new Intl.DateTimeFormat("en-US", {
   timeZone: ZONA,
   month: "numeric",

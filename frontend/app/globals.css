@@ -60,6 +60,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 
   --animate-balik: balik 280ms ease-out;
+  --animate-ayun: ayun 700ms ease-out;
 
   --shadow-kertas: 0 10px 20px rgba(6, 32, 110, 0.2);
   --shadow-menu: 0 8px 24px rgba(10, 47, 134, 0.16);
@@ -154,6 +155,19 @@
   to {
     transform: perspective(900px);
     transform-origin: left center;
+  }
+}
+
+/* Nota di tali berayun lalu diam. Titik putarnya di jepitan. */
+@keyframes ayun {
+  20% {
+    transform: rotate(3deg);
+  }
+  45% {
+    transform: rotate(-2deg);
+  }
+  70% {
+    transform: rotate(1deg);
   }
 }
 

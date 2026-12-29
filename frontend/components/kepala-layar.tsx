@@ -9,10 +9,10 @@ type Props = {
   children?: ReactNode;
 };
 
-/** Kepala layar di atas gradasi biru, sudah memperhitungkan ruang aman atas. */
+/** Kepala layar di atas gradasi biru. Ruang aman atas diatur layout-nya. */
 export function KepalaLayar({ judul, kembali, children }: Props) {
   return (
-    <header className="flex items-center gap-3 px-4 pt-(--jarak-atas) text-white">
+    <header className="flex items-center gap-3 px-4 text-white">
       {kembali && (
         <Link
           href={kembali}

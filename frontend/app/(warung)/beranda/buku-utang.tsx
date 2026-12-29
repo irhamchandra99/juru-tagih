@@ -8,6 +8,7 @@ import { useDraf } from "@/components/penyedia-draf";
 import { TautanTombol, Tombol } from "@/components/tombol";
 import { Turus } from "@/components/turus";
 import type { OrangUtang } from "@/lib/beranda";
+import { drafMilik } from "@/lib/draf";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -104,13 +105,10 @@ function Tindakan({ orang, telat }: { orang: OrangUtang; telat: boolean }) {
   const { keadaan, muatUlang } = useDraf();
   const [mencoba, setMencoba] = useState(false);
 
-  const milikOrang =
-    keadaan.status === "berisi"
-      ? keadaan.draf.filter((d) => d.pelanggan_id === orang.id)
-      : [];
-  // Keputusan berisiko didahulukan. Selebihnya draf terbaru.
   const draf =
-    milikOrang.find((d) => d.jenis === "tindakan_berisiko") ?? milikOrang[0];
+    keadaan.status === "berisi"
+      ? drafMilik(keadaan.draf, orang.id)
+      : undefined;
 
   if (draf) {
     return (

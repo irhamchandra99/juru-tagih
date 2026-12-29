@@ -94,7 +94,7 @@ export default function Gaya() {
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-[690px] bg-(image:--gradasi)"
       />
-      <div className="relative mx-auto flex max-w-[1100px] gap-7 lg:px-8 lg:pt-7">
+      <div className="relative mx-auto flex max-w-[1100px] gap-7 pt-(--jarak-atas) lg:px-8 lg:pt-7">
         <MenuSamping jumlahDraf={2} lokasi="/agent" />
         <main className="mx-auto w-full max-w-[480px] min-w-0 pb-40">
           <KepalaLayar judul="Contoh gaya" kembali="/">

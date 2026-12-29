@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { LembarMenu } from "@/components/lembar-menu";
 import { MenuBawah } from "@/components/menu-bawah";
 import { MenuSamping } from "@/components/menu-samping";
@@ -10,8 +12,12 @@ function useJumlahDraf() {
   return keadaan.status === "berisi" ? keadaan.draf.length : 0;
 }
 
+/** Halaman satu pelanggan memakai tempat menu untuk tombol Catat dan Tagih. */
 export function MenuBawahWarung() {
-  return <MenuBawah jumlahDraf={useJumlahDraf()} />;
+  const jumlahDraf = useJumlahDraf();
+  const lokasi = usePathname();
+  if (lokasi.startsWith("/pelanggan/")) return null;
+  return <MenuBawah jumlahDraf={jumlahDraf} />;
 }
 
 export function MenuSampingWarung() {

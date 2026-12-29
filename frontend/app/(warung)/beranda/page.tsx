@@ -1,7 +1,4 @@
-import {
-  ambilRingkasanPelanggan,
-  ambilRiwayatPelanggan,
-} from "@juru-tagih/backend-data/queries/pelanggan";
+import { ambilRingkasanPelanggan } from "@juru-tagih/backend-data/queries/pelanggan";
 import type { RiwayatPelanggan } from "@juru-tagih/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -16,6 +13,7 @@ import {
   susunUangMasuk,
 } from "@/lib/beranda";
 import { formatRupiah, formatTanggal } from "@/lib/format";
+import { ambilSemuaRiwayat, type Supabase } from "@/lib/riwayat";
 import { wajibSesi } from "@/lib/sesi";
 import { cn } from "@/lib/utils";
 
@@ -23,16 +21,6 @@ import { BukuUtang } from "./buku-utang";
 import { KepalaBeranda } from "./kepala-beranda";
 
 export const metadata: Metadata = { title: "Beranda - Juru Tagih" };
-
-type Supabase = Awaited<ReturnType<typeof wajibSesi>>;
-
-/** Pelanggan yang terhapus di tengah jalan dilewati. */
-async function ambilSemuaRiwayat(supabase: Supabase, id: string[]) {
-  const hasil = await Promise.all(
-    id.map((satu) => ambilRiwayatPelanggan(supabase, satu)),
-  );
-  return hasil.filter((r) => r !== null);
-}
 
 export default async function Beranda() {
   const supabase = await wajibSesi();

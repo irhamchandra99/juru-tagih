@@ -56,6 +56,8 @@ type PropsNota = Omit<DataNota, "id"> & {
   /** Panjang kertas dalam px. Bawaannya dihitung dari sisa utang. */
   panjang?: number;
   terpilih?: boolean;
+  /** Berayun saat pertama tampil dan saat diketuk. */
+  berayun?: boolean;
   /** Kalau diisi, nota menjadi tombol. */
   onPilih?: () => void;
   className?: string;
@@ -82,6 +84,7 @@ export function NotaGantung({
   lunas = false,
   panjang = panjangNota(sisa),
   terpilih = false,
+  berayun = false,
   onPilih,
   className,
 }: PropsNota) {
@@ -158,7 +161,11 @@ export function NotaGantung({
     </>
   );
 
-  const kelas = cn("block shrink-0 text-tinta", className);
+  const kelas = cn(
+    "block shrink-0 text-tinta",
+    berayun && "origin-[50%_24px] animate-ayun",
+    className,
+  );
   if (!onPilih) {
     return (
       <div className={kelas} style={{ width: gaya.lebar }}>
@@ -173,50 +180,23 @@ export function NotaGantung({
       type="button"
       aria-pressed={terpilih}
       aria-label={`${nama}, ${lunas ? "lunas" : formatRupiah(sisa)}${telat}`}
-      onClick={onPilih}
+      onClick={(e) => {
+        if (berayun) {
+          // Animasi CSS baru berulang setelah dilepas dan dihitung ulang.
+          const gaya = e.currentTarget.style;
+          gaya.animation = "none";
+          void e.currentTarget.offsetWidth;
+          gaya.animation = "";
+        }
+        onPilih();
+      }}
       className={cn(
         kelas,
-        "cursor-pointer rounded-t-[24px] focus-visible:outline-white",
+        "cursor-pointer rounded-t-[24px] select-none focus-visible:outline-white",
       )}
       style={{ width: gaya.lebar }}
     >
       {isi}
     </button>
-  );
-}
-
-/** Tinggi tali di tengah nota ke-i. Lengkungannya sama dengan `.tali-nota`. */
-function tinggiTali(i: number) {
-  const jarak = (((38 + 76 * i) % 380) - 190) / 190;
-  return 40 - 14 * jarak * jarak;
-}
-
-type PropsTali = {
-  /** Keterangan untuk pembaca layar. */
-  label: string;
-  nota: DataNota[];
-  idTerpilih?: string;
-  onPilih?: (id: string) => void;
-};
-
-/** Deretan nota di tali. Bisa digeser ke samping kalau tidak muat. */
-export function TaliNota({ label, nota, idTerpilih, onPilih }: PropsTali) {
-  return (
-    <div className="geser">
-      <ul
-        aria-label={label}
-        className="tali-nota flex w-max min-w-full items-start gap-2.5 px-2.5 pb-5"
-      >
-        {nota.map(({ id, ...data }, i) => (
-          <li key={id} style={{ marginTop: tinggiTali(i) - 24 }}>
-            <NotaGantung
-              {...data}
-              terpilih={id === idTerpilih}
-              onPilih={onPilih && (() => onPilih(id))}
-            />
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

@@ -103,16 +103,19 @@ Diuji 2026-12-26 secara lokal terhadap build production (`next start`) dan proje
 - Kerangka `app/(warung)/layout.tsx`: cek sesi, menu bawah, menu samping, dan jumlah draf dari `GET /api/draf`.
 - `/beranda` dengan data asli: total kasbon, total telat, baris wajah, halaman buku per orang, dan uang masuk bulan ini. Keadaan memuat, kosong, dan gagal sudah ada.
 - Reset data demo dengan konfirmasi, dari tombol menu di HP dan dari menu samping di laptop.
+- `/pelanggan`: nota di tali urut dari utang terbesar, daftar semua pelanggan, sorotan baris, dan pencarian nama di browser.
+- `/pelanggan/[id]`: identitas, sisa utang, kemajuan bayar dari kasbon yang belum lunas, riwayat gabungan, serta tombol Catat dan Tagih. Id yang salah atau sudah direset mendapat halaman "Pelanggan ini tidak ada".
 
 ### Belum
 
-- Halaman Catat, Pelanggan, Agent, Izin, Pembeli, dan Tagihan.
-- Gerak dari tabel Gerak, selain tombol yang mengecil dan balikan halaman di Beranda.
+- Halaman Catat, Tambah pelanggan, Agent, Izin, Pembeli, dan Tagihan.
+- Gerak dari tabel Gerak, selain tombol yang mengecil, balikan halaman di Beranda, dan ayunan nota di Pelanggan.
 - Pemeriksaan di HP sungguhan, termasuk ruang aman layar berponi.
 
 ### Masalah
 
-- Menu dan tombol Beranda ke Catat, Pelanggan, Agent, Izin, dan Pembeli masih membalas 404 sampai halamannya dibuat.
+- Menu dan tombol ke Catat, Tambah pelanggan, Agent, Izin, dan Pembeli masih membalas 404 sampai halamannya dibuat.
+- Halaman pelanggan sudah mengirim isian awal lewat alamat, tetapi belum ada yang membacanya: `/catat?pelanggan_id=<id>`, `/agent?instruksi=<teks>`, dan `/pembeli?pelanggan_id=<id>`. Alamatnya dibuat di `frontend/lib/alamat.ts`. `/agent` tidak boleh langsung menjalankan instruksi itu.
 - Permintaan untuk Irham: query nama warung. `ambilWarungId` hanya mengembalikan id, jadi Beranda sementara menulis "Warung kamu".
 - Permintaan untuk Irham: query pembayaran satu warung untuk satu bulan. Sekarang Beranda membaca riwayat semua pelanggan, empat query per orang.
 
@@ -134,6 +137,14 @@ Masuk, Beranda, dan reset diuji 2026-12-29 di Chrome headless:
 - Dilihat pada lebar 360, 390, dan 1280 px tanpa geser samping.
 - `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
 
+Pelanggan dan halaman pelanggan diuji 2026-12-29 di Chrome headless:
+
+- Dengan project Supabase online: kelima pelanggan demo tampil sesuai data, ketuk nota menyorot barisnya, ketuk baris membuka halamannya, dan pencarian berjalan. `token_tagihan` tidak ada di HTML.
+- Kemajuan Pak Budi Rp80.000 dari Rp200.000, dan "Sabun dan sampo" Pak Joko tertulis "Diikhlaskan".
+- Dengan Supabase tiruan lokal: nama 100 karakter dengan dan tanpa spasi, utang Rp2.999.999.999, telat 12 kali, pelanggan distop, pelanggan tanpa kasbon, draf yang menunggu, 0, 1, dan 30 orang, server lambat, server gagal, dan draf gagal.
+- Dilihat pada lebar 360, 390, dan 1280 px tanpa geser samping, dan semua tombol minimal 44 px.
+- `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
+
 ### Langkah berikutnya
 
-- Halaman Catat dan Pelanggan.
+- Halaman Catat dan Tambah pelanggan, membaca `pelanggan_id` dari alamat.

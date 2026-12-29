@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, type PointerEvent, type UIEvent } from "react";
+import { useState, type UIEvent } from "react";
 
 import { Wajah } from "@/components/wajah";
 import type { OrangUtang } from "@/lib/beranda";
+import { useSeret } from "@/lib/seret";
 import { cn } from "@/lib/utils";
 
 const PER_TAMPILAN = 5;
@@ -17,7 +18,7 @@ type Props = {
 /** Lima wajah per tampilan. Gesernya selalu berhenti di tepi satu wajah. */
 export function BarisWajah({ orang, idTerpilih, onPilih }: Props) {
   const [tampilan, setTampilan] = useState(0);
-  const seret = useRef<{ x: number; awal: number; jauh: boolean } | null>(null);
+  const seret = useSeret<HTMLUListElement>();
   const jumlahTampilan = Math.ceil(orang.length / PER_TAMPILAN);
 
   function catatGeser(e: UIEvent<HTMLUListElement>) {
@@ -30,43 +31,12 @@ export function BarisWajah({ orang, idTerpilih, onPilih }: Props) {
     );
   }
 
-  // Layar sentuh sudah bisa menggeser sendiri. Ini hanya untuk mouse.
-  function mulaiSeret(e: PointerEvent<HTMLUListElement>) {
-    seret.current =
-      e.pointerType === "mouse" && e.button === 0
-        ? { x: e.clientX, awal: e.currentTarget.scrollLeft, jauh: false }
-        : null;
-  }
-  function seretMouse(e: PointerEvent<HTMLUListElement>) {
-    const s = seret.current;
-    if (!s || e.buttons === 0) return;
-    const jarak = e.clientX - s.x;
-    if (Math.abs(jarak) > 5) s.jauh = true;
-    if (!s.jauh) return;
-    e.currentTarget.style.scrollSnapType = "none";
-    e.currentTarget.scrollLeft = s.awal - jarak;
-  }
-  function lepasSeret(e: PointerEvent<HTMLUListElement>) {
-    e.currentTarget.style.scrollSnapType = "";
-  }
-
   return (
     <div className="px-4">
       <ul
         aria-label="Yang masih utang"
         onScroll={catatGeser}
-        onPointerDown={mulaiSeret}
-        onPointerMove={seretMouse}
-        onPointerUp={lepasSeret}
-        onPointerLeave={lepasSeret}
-        onClickCapture={(e) => {
-          // Klik di akhir seretan bukan pilihan.
-          if (seret.current?.jauh) {
-            e.preventDefault();
-            e.stopPropagation();
-          }
-          seret.current = null;
-        }}
+        {...seret}
         className="geser flex h-[90px] snap-x snap-mandatory overflow-y-hidden"
       >
         {orang.map(({ id, nama }) => {
