@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { BilahBawah } from "@/components/bilah-bawah";
 import { useDraf } from "@/components/penyedia-draf";
 import { TautanTombol, Tombol } from "@/components/tombol";
 import { alamatAgent, alamatCatat } from "@/lib/alamat";
@@ -27,47 +28,45 @@ export function TindakanPelanggan({ id, nama, adaTelat, dihentikan }: Props) {
     <>
       {/* Pengganti tinggi keterangan, supaya riwayat terbawah tidak tertutup. */}
       {(dihentikan || gagal) && <div className="h-14 lg:hidden" />}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-b from-latar/0 to-latar to-[34px] pt-[34px] pb-(--jarak-menu) lg:static lg:bg-none lg:pb-0">
-        <div className="pointer-events-auto mx-auto w-full max-w-[480px] px-4 lg:max-w-none">
-          {dihentikan && (
-            <p id="alasan-catat" className="mb-2.5 text-sm">
-              Kasbon baru orang ini sedang distop, jadi belum bisa mencatat.
-            </p>
+      <BilahBawah>
+        {dihentikan && (
+          <p id="alasan-catat" className="mb-2.5 text-sm">
+            Kasbon baru orang ini sedang distop, jadi belum bisa mencatat.
+          </p>
+        )}
+        {gagal && (
+          <p role="alert" className="mb-2.5 text-sm text-merah">
+            {keadaan.pesan}
+          </p>
+        )}
+        <div className="flex gap-2">
+          {dihentikan ? (
+            <Tombol
+              disabled
+              aria-describedby="alasan-catat"
+              className="min-w-0 flex-1"
+            >
+              Catat
+            </Tombol>
+          ) : (
+            <TautanTombol
+              href={alamatCatat(id)}
+              ragam={adaTagih ? "putih" : "utama"}
+              className="min-w-0 flex-1"
+            >
+              Catat
+            </TautanTombol>
           )}
-          {gagal && (
-            <p role="alert" className="mb-2.5 text-sm text-merah">
-              {keadaan.pesan}
-            </p>
+          {adaTagih && (
+            <TombolTagih
+              nama={nama}
+              alamat={
+                draf ? `/izin/${draf.id}` : alamatAgent(`Tagih kasbon ${nama}`)
+              }
+            />
           )}
-          <div className="flex gap-2">
-            {dihentikan ? (
-              <Tombol
-                disabled
-                aria-describedby="alasan-catat"
-                className="min-w-0 flex-1"
-              >
-                Catat
-              </Tombol>
-            ) : (
-              <TautanTombol
-                href={alamatCatat(id)}
-                ragam={adaTagih ? "putih" : "utama"}
-                className="min-w-0 flex-1"
-              >
-                Catat
-              </TautanTombol>
-            )}
-            {adaTagih && (
-              <TombolTagih
-                nama={nama}
-                alamat={
-                  draf ? `/izin/${draf.id}` : alamatAgent(`Tagih kasbon ${nama}`)
-                }
-              />
-            )}
-          </div>
         </div>
-      </div>
+      </BilahBawah>
     </>
   );
 }

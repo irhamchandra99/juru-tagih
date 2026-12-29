@@ -40,3 +40,6 @@
 | 2026-12-29 | Nota di tali hanya untuk yang masih utang, dan pelanggan bersisa Rp0 ditulis "Tidak ada utang", bukan "Sudah lunas" seperti di gambar. | Nota berarti besarnya utang. Sisa Rp0 juga bisa berarti kasbonnya diikhlaskan atau belum pernah ada. |
 | 2026-12-29 | Selama mencari nama di Pelanggan, tali nota disembunyikan. | Di HP, hasil pencarian di bawah tali akan tertutup keyboard. |
 | 2026-12-29 | Halaman satu pelanggan tidak menampilkan menu bawah. Tombol Tagih hanya ada kalau pelanggan punya kasbon yang sudah telat atau draf yang menunggu. | Menu mengikuti gambar. Tombol Tagih mengikuti aturan di Beranda, karena agent hanya menagih kasbon yang sudah lewat janji. |
+| 2026-12-29 | Batas kasbon pelanggan baru punya pilihan keempat, "Lain", di luar tiga pilihan di gambar. | Tanpa itu, batas paling besar Rp750.000, dan belum ada cara mengubah batas setelah pelanggan dibuat. |
+| 2026-12-29 | Di Catat, nama yang mirip dengan pelanggan lama harus dipilih atau ditandai "orang baru". Nama yang persis sama langsung terpilih, kecuali ada dua orang bernama sama. | Di gambar, "Pak Jo" tidak bisa dicatat selama ada "Pak Joko". Kasbon juga tidak boleh masuk ke orang yang salah. |
+| 2026-12-29 | Catat dan Tambah pelanggan tidak menampilkan menu bawah. | Mengikuti gambar. Tempatnya dipakai tombol simpan. |

@@ -8,6 +8,7 @@ import { Tombol } from "@/components/tombol";
 import { Turus } from "@/components/turus";
 import { Wajah } from "@/components/wajah";
 import { formatRupiah, formatTanggal } from "@/lib/format";
+import { rapikanNama } from "@/lib/nama";
 import type { BarisPelanggan } from "@/lib/pelanggan";
 import { cn } from "@/lib/utils";
 
@@ -32,11 +33,6 @@ function Ikon({ d }: { d: string }) {
   );
 }
 
-/** Huruf besar dan spasi berlebih tidak memengaruhi pencarian. */
-function rapikan(teks: string) {
-  return teks.trim().replace(/\s+/g, " ").toLowerCase();
-}
-
 /** Nota di tali dan daftar semua pelanggan. Selama mencari, talinya disembunyikan. */
 export function DaftarPelanggan({
   pelanggan,
@@ -56,8 +52,8 @@ export function DaftarPelanggan({
   // Setelah reset semua id berganti, jadi sorotan kembali ke utang terbesar.
   const sorotan = utang.find((p) => p.id === dipilih) ?? utang[0];
 
-  const dicari = mencari ? rapikan(kata) : "";
-  const tampil = pelanggan.filter((p) => rapikan(p.nama).includes(dicari));
+  const dicari = mencari ? rapikanNama(kata) : "";
+  const tampil = pelanggan.filter((p) => rapikanNama(p.nama).includes(dicari));
 
   function sorot(id: string) {
     setDipilih(id);

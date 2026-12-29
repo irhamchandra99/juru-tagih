@@ -12,11 +12,11 @@ function useJumlahDraf() {
   return keadaan.status === "berisi" ? keadaan.draf.length : 0;
 }
 
-/** Halaman satu pelanggan memakai tempat menu untuk tombol Catat dan Tagih. */
+/** Catat, Halaman baru, dan halaman satu pelanggan memakai tempat menu untuk tombolnya. */
 export function MenuBawahWarung() {
   const jumlahDraf = useJumlahDraf();
   const lokasi = usePathname();
-  if (lokasi.startsWith("/pelanggan/")) return null;
+  if (lokasi === "/catat" || lokasi.startsWith("/pelanggan/")) return null;
   return <MenuBawah jumlahDraf={jumlahDraf} />;
 }
 

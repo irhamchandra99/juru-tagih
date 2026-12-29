@@ -1,4 +1,4 @@
-import { useId, type ComponentProps } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,10 @@ type Props = Omit<ComponentProps<"input">, "size"> & {
   /** Penjelasan di bawah garis. Diganti `galat` kalau ada. */
   keterangan?: string;
   galat?: string;
+  /** Gambar di kiri isian, misalnya wajah. */
+  awal?: ReactNode;
+  /** Kelas untuk isiannya sendiri, misalnya ukuran huruf. */
+  kelasIsian?: string;
 };
 
 /** Isian dengan garis bawah seperti buku. `className` untuk pembungkusnya. */
@@ -22,6 +26,8 @@ export function IsianGaris({
   ukuran = "biasa",
   keterangan,
   galat,
+  awal,
+  kelasIsian,
   id,
   className,
   ...props
@@ -36,16 +42,20 @@ export function IsianGaris({
       <label htmlFor={idIsian} className="block text-sm text-tinta-redup">
         {label}
       </label>
-      <input
-        id={idIsian}
-        aria-invalid={galat ? true : undefined}
-        aria-describedby={catatan ? idCatatan : undefined}
-        className={cn(
-          "block w-full rounded-none border-0 border-b-2 border-garis-isian bg-transparent p-0 text-tinta outline-none placeholder:text-tinta-redup focus-visible:border-biru aria-invalid:border-merah",
-          UKURAN[ukuran],
-        )}
-        {...props}
-      />
+      <div className="flex items-center gap-2.5">
+        {awal}
+        <input
+          id={idIsian}
+          aria-invalid={galat ? true : undefined}
+          aria-describedby={catatan ? idCatatan : undefined}
+          className={cn(
+            "block w-full min-w-0 flex-1 rounded-none border-0 border-b-2 border-garis-isian bg-transparent p-0 text-tinta outline-none placeholder:text-tinta-redup focus-visible:border-biru aria-invalid:border-merah",
+            UKURAN[ukuran],
+            kelasIsian,
+          )}
+          {...props}
+        />
+      </div>
       {catatan && (
         <p
           id={idCatatan}

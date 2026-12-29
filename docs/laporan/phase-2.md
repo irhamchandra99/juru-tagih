@@ -105,19 +105,23 @@ Diuji 2026-12-26 secara lokal terhadap build production (`next start`) dan proje
 - Reset data demo dengan konfirmasi, dari tombol menu di HP dan dari menu samping di laptop.
 - `/pelanggan`: nota di tali urut dari utang terbesar, daftar semua pelanggan, sorotan baris, dan pencarian nama di browser.
 - `/pelanggan/[id]`: identitas, sisa utang, kemajuan bayar dari kasbon yang belum lunas, riwayat gabungan, serta tombol Catat dan Tagih. Id yang salah atau sudah direset mendapat halaman "Pelanggan ini tidak ada".
+- `/catat`: nama dengan saran pelanggan yang cocok (empat wajah per tampilan, dengan titik penanda kalau lebih), pelanggan baru langsung dari formulir, barang dengan tombol cepat, nominal, janji bayar, dan sisa batas yang dihitung langsung. Membaca `pelanggan_id` dari alamat. Setelah tersimpan, halaman membalik dan menampilkan total utang terbaru.
+- `/pelanggan/baru`: nama dengan wajah yang mengikutinya, nomor WA, dan batas kasbon.
+- Kalau jawaban server putus, percobaan berikutnya memeriksa dulu apakah pelanggan atau kasbonnya sudah tersimpan, supaya tidak tercatat dua kali.
 
 ### Belum
 
-- Halaman Catat, Tambah pelanggan, Agent, Izin, Pembeli, dan Tagihan.
-- Gerak dari tabel Gerak, selain tombol yang mengecil, balikan halaman di Beranda, dan ayunan nota di Pelanggan.
+- Halaman Agent, Izin, Pembeli, dan Tagihan.
+- Gerak dari tabel Gerak, selain tombol yang mengecil, balikan halaman di Beranda dan Catat, dan ayunan nota di Pelanggan.
 - Pemeriksaan di HP sungguhan, termasuk ruang aman layar berponi.
 
 ### Masalah
 
-- Menu dan tombol ke Catat, Tambah pelanggan, Agent, Izin, dan Pembeli masih membalas 404 sampai halamannya dibuat.
-- Halaman pelanggan sudah mengirim isian awal lewat alamat, tetapi belum ada yang membacanya: `/catat?pelanggan_id=<id>`, `/agent?instruksi=<teks>`, dan `/pembeli?pelanggan_id=<id>`. Alamatnya dibuat di `frontend/lib/alamat.ts`. `/agent` tidak boleh langsung menjalankan instruksi itu.
+- Menu dan tombol ke Agent, Izin, dan Pembeli masih membalas 404 sampai halamannya dibuat.
+- Halaman pelanggan sudah mengirim isian awal lewat alamat, tetapi belum ada yang membacanya: `/agent?instruksi=<teks>`, dan `/pembeli?pelanggan_id=<id>`. Alamatnya dibuat di `frontend/lib/alamat.ts`. `/agent` tidak boleh langsung menjalankan instruksi itu.
 - Permintaan untuk Irham: query nama warung. `ambilWarungId` hanya mengembalikan id, jadi Beranda sementara menulis "Warung kamu".
 - Permintaan untuk Irham: query pembayaran satu warung untuk satu bulan. Sekarang Beranda membaca riwayat semua pelanggan, empat query per orang.
+- Permintaan untuk Irham: `batas_kasbon` dan `status` di `GET /api/pelanggan`. Sekarang Catat mengambil `GET /api/pelanggan/:id` setiap kali orangnya dipilih, dan respons itu ikut membawa token tagihan ke browser walaupun langsung dibuang.
 
 ### Bukti
 
@@ -145,6 +149,18 @@ Pelanggan dan halaman pelanggan diuji 2026-12-29 di Chrome headless:
 - Dilihat pada lebar 360, 390, dan 1280 px tanpa geser samping, dan semua tombol minimal 44 px.
 - `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
 
+Catat dan Tambah pelanggan diuji 2026-12-29 di Chrome headless dengan project Supabase online:
+
+- Pelanggan lama, pelanggan baru, dan kasbon yang melewati batas. Total yang tepat sama dengan batas diterima. Penolakan `melewati_batas` dari server asli tampil, dan sisa batasnya ikut diperbarui.
+- Menekan simpan dua kali cepat: satu permintaan dan satu kasbon di server.
+- Pelanggan berhasil tetapi kasbon dibuat gagal: setelah "Coba lagi", tetap satu pelanggan dengan satu kasbon.
+- Koneksi diputus setelah server menyimpan, untuk pelanggan dan untuk kasbon: setelah "Coba lagi", tetap satu.
+- Dengan jawaban API yang diganti di browser: pelanggan distop, penolakan `pelanggan_dihentikan`, rincian lambat dan gagal, dan sesi habis.
+- Nama 100 karakter, dua pelanggan bernama sama, nominal Rp1.000.000.000, dan `prefers-reduced-motion`.
+- Dilihat pada lebar 360, 390, dan 1280 px tanpa geser samping, tanpa error di console, dan semua tombol minimal 44 px.
+- Belum diuji: warung tanpa pelanggan, keadaan memuat dan gagal dari halaman servernya, dan keyboard HP sungguhan.
+- Data demo sudah direset. `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
+
 ### Langkah berikutnya
 
-- Halaman Catat dan Tambah pelanggan, membaca `pelanggan_id` dari alamat.
+- Halaman Agent, membaca `instruksi` dari alamat tanpa langsung menjalankannya.

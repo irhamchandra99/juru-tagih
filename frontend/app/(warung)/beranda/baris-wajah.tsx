@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, type UIEvent } from "react";
-
+import { TitikTampilan, useTampilan } from "@/components/titik-tampilan";
 import { Wajah } from "@/components/wajah";
 import type { OrangUtang } from "@/lib/beranda";
 import { useSeret } from "@/lib/seret";
@@ -17,25 +16,14 @@ type Props = {
 
 /** Lima wajah per tampilan. Gesernya selalu berhenti di tepi satu wajah. */
 export function BarisWajah({ orang, idTerpilih, onPilih }: Props) {
-  const [tampilan, setTampilan] = useState(0);
+  const { tampilan, jumlah, onScroll } = useTampilan(orang.length, PER_TAMPILAN);
   const seret = useSeret<HTMLUListElement>();
-  const jumlahTampilan = Math.ceil(orang.length / PER_TAMPILAN);
-
-  function catatGeser(e: UIEvent<HTMLUListElement>) {
-    const { scrollLeft, scrollWidth, clientWidth } = e.currentTarget;
-    const diUjung = scrollWidth - clientWidth - scrollLeft < 2;
-    setTampilan(
-      diUjung
-        ? jumlahTampilan - 1
-        : Math.min(Math.round(scrollLeft / clientWidth), jumlahTampilan - 1),
-    );
-  }
 
   return (
     <div className="px-4">
       <ul
         aria-label="Yang masih utang"
-        onScroll={catatGeser}
+        onScroll={onScroll}
         {...seret}
         className="geser flex h-[90px] snap-x snap-mandatory overflow-y-hidden"
       >
@@ -71,19 +59,7 @@ export function BarisWajah({ orang, idTerpilih, onPilih }: Props) {
           );
         })}
       </ul>
-      {jumlahTampilan > 1 && (
-        <div aria-hidden="true" className="mt-1 flex justify-center gap-1.5">
-          {Array.from({ length: jumlahTampilan }, (_, i) => (
-            <span
-              key={i}
-              className={cn(
-                "size-1.5 rounded-full",
-                i === tampilan ? "bg-white" : "bg-white/45",
-              )}
-            />
-          ))}
-        </div>
-      )}
+      <TitikTampilan jumlah={jumlah} tampilan={tampilan} warna="putih" />
     </div>
   );
 }

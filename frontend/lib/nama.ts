@@ -18,3 +18,8 @@ export function pisahSapaan(nama: string) {
     kelompok && lainnya.length > 0 ? lainnya.join(" ") : nama.trim();
   return { kelompok, panggilan };
 }
+
+/** Untuk membandingkan nama: huruf besar dan spasi berlebih tidak berpengaruh. */
+export function rapikanNama(nama: string) {
+  return nama.trim().replace(/\s+/g, " ").toLowerCase();
+}

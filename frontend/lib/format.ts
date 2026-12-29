@@ -62,3 +62,10 @@ const bulanTahun = new Intl.DateTimeFormat("en-US", {
 export function bulanSama(a: string | Date, b: string | Date) {
   return bulanTahun.format(new Date(a)) === bulanTahun.format(new Date(b));
 }
+
+const tanggalIso = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA });
+
+/** Hari ini menurut WIB sebagai "YYYY-MM-DD", bentuk tanggal di API. */
+export function tanggalHariIni() {
+  return tanggalIso.format(new Date());
+}
