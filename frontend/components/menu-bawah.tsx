@@ -60,13 +60,16 @@ function Butir({
   );
 }
 
-/** Menu melayang untuk HP dan tablet. Mulai 1024px diganti menu samping. */
+/**
+ * Menu melayang untuk HP dan tablet. Mulai 1024px diganti menu samping.
+ * Mengalah pada BilahBawah kalau halamannya memakainya.
+ */
 export function MenuBawah({ jumlahDraf = 0, lokasi }: PropsMenu) {
   const lokasiAsli = usePathname();
   const aktif = (alamat: AlamatMenu) => menuAktif(lokasi ?? lokasiAsli, alamat);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-b from-latar/0 to-latar to-52% pt-[34px] pb-(--jarak-menu) lg:hidden">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-b from-latar/0 to-latar to-52% pt-[34px] pb-(--jarak-menu) lg:hidden [body:has([data-bilah])_&]:hidden">
       <nav
         aria-label="Menu utama"
         className="pointer-events-auto mx-auto grid h-[68px] w-[calc(100%-28px)] max-w-[452px] grid-cols-5 rounded-full bg-kertas px-1.5 shadow-menu"

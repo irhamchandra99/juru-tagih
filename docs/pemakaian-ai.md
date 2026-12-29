@@ -16,3 +16,4 @@
 | 2026-12-29 | Claude Code (Claude Opus 5.6) | Menulis halaman Pelanggan dan halaman satu pelanggan, lalu mengujinya di browser dengan data demo asli dan Supabase tiruan lokal | FE, `docs/` | |
 | 2026-12-29 | Claude Code (Claude Opus 5.6) | Menulis halaman Catat dan Tambah pelanggan, lalu mengujinya di browser dengan data demo asli dan gangguan jaringan buatan | FE, `docs/` | |
 | 2026-12-29 | Claude Code (Claude Opus 5.6) | Menulis halaman Agent, pembaca stream, dan penyusun log kerja, lalu mengujinya di browser dengan event buatan dan model tiruan lokal | FE, `docs/` | |
+| 2026-12-30 | Claude Code (Claude Opus 5.6) | Menulis halaman Izin, surat, dan pilihan tindakan, lalu mengujinya di browser dengan jawaban API tiruan dan tiga draf asli | FE, `docs/` | |

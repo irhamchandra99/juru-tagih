@@ -2,6 +2,7 @@
 
 import { TautanTombol } from "@/components/tombol";
 import { Wajah } from "@/components/wajah";
+import { keteranganDraf } from "@/lib/draf";
 import {
   rapikanTeksAi,
   susunHasilOrang,
@@ -46,13 +47,10 @@ function jelaskan(h: HasilOrang): [teks: string, warna: string, tombol?: string]
   }
   if (h.status === "ditolak") return ["Sudah kamu tolak", "text-tinta-redup"];
   if (h.status !== "menunggu") return ["Sudah kamu setujui", "text-hijau"];
-  if (h.jenisDraf === "tindakan_berisiko") {
-    return ["Mau diapakan?", "text-merah", "Pilih"];
-  }
-  if (h.jenisDraf === "pengingat_jam_tutup") {
-    return ["Menunggu izin, di luar jam kirim", "text-amber", "Cek"];
-  }
-  return ["Surat siap dicek", "text-amber", "Cek"];
+  return [
+    ...keteranganDraf(h.jenisDraf),
+    h.jenisDraf === "tindakan_berisiko" ? "Pilih" : "Cek",
+  ];
 }
 
 function Baris({ hasil: h }: { hasil: HasilOrang }) {

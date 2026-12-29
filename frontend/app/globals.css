@@ -61,6 +61,7 @@
 
   --animate-balik: balik 280ms ease-out;
   --animate-ayun: ayun 700ms ease-out;
+  --animate-terbang: terbang 600ms cubic-bezier(0.6, 0, 0.4, 1) forwards;
 
   --shadow-kertas: 0 10px 20px rgba(6, 32, 110, 0.2);
   --shadow-menu: 0 8px 24px rgba(10, 47, 134, 0.16);
@@ -155,6 +156,13 @@
   to {
     transform: perspective(900px);
     transform-origin: left center;
+  }
+}
+
+/* Surat yang disetujui terbang melewati tepi atas, berapa pun panjangnya */
+@keyframes terbang {
+  to {
+    transform: translateY(calc(-100% - 200px)) rotate(-8deg);
   }
 }
 

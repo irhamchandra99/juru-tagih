@@ -111,20 +111,27 @@ Diuji 2026-12-26 secara lokal terhadap build production (`next start`) dan proje
 - `/agent`: isian instruksi dengan saran, rencana dan baris kerja selama agent berjalan, turus kemajuan, lalu hasil per orang. Id tugas disimpan di alamat, jadi log yang sama tampil setelah dimuat ulang. Tugas yang masih berjalan diperiksa ulang tiap 3 detik, paling lama 90 detik.
 - `lib/agent.ts` (pembaca stream) dan `lib/kerja-agent.ts` (event atau log menjadi baris kerja, dipakai untuk stream dan hasil GET).
 - Pengingat yang ditahan karena di luar jam kirim tampil sebagai "Menunggu izin, di luar jam kirim", bukan gagal.
+- `/izin`: daftar draf yang menunggu, level tertinggi di atas, dengan keadaan memuat, kosong, dan gagal.
+- `/izin/[id]` untuk surat: ubah isi, tolak, serta setujui dan kirim. "Terkirim" baru tampil setelah server menjawab, lalu ada tombol ke draf berikutnya. Fakta di bawah surat dihitung dari data. Pengingat yang ditahan menampilkan keterangan jam kirim sesuai jam sekarang.
+- `/izin/[id]` untuk level 3: lima pilihan tanpa pilihan awal, isian batas baru, pilihan kasbon, konfirmasi Ikhlaskan, dan "Tolak semua pilihan".
+- Penolakan server tampil dengan pesannya, dan daftar draf diambil ulang.
 
 ### Belum
 
-- Halaman Izin, Pembeli, dan Tagihan.
+- Halaman Pembeli dan Tagihan.
 - Pengingat yang benar-benar terkirim dari `/agent` di dalam jam kirim belum diuji.
-- Gerak dari tabel Gerak, selain tombol yang mengecil, balikan halaman di Beranda dan Catat, dan ayunan nota di Pelanggan.
+- Gerak dari tabel Gerak, selain tombol yang mengecil, balikan halaman di Beranda dan Catat, ayunan nota di Pelanggan, dan surat terbang di Izin.
 - Pemeriksaan di HP sungguhan, termasuk ruang aman layar berponi.
 
 ### Masalah
 
-- Menu dan tombol ke Izin, dan Pembeli masih membalas 404 sampai halamannya dibuat.
+- Menu dan tombol ke Pembeli masih membalas 404 sampai halamannya dibuat.
 - Halaman pelanggan sudah mengirim `/pembeli?pelanggan_id=<id>` lewat alamat, tetapi belum ada yang membacanya. Alamatnya dibuat di `frontend/lib/alamat.ts`.
 - Dua percobaan dengan AI sungguhan pada 2026-12-29 malam gagal sebelum langkah pertama: timeout 55 detik, lalu 503 dari penyedia AI. Percobaan pada 2026-12-30 pukul 00.19 berhasil. Penyebab kegagalannya belum diketahui, jadi masih perlu diperiksa Rafif, termasuk model yang dipakai.
 - "Coba lagi" setelah agent gagal di tengah menjalankan instruksinya dari awal. Pengingat yang sudah terkirim bisa terkirim lagi, dan draf yang sudah ada bisa dobel, karena server hanya mencegah draf dobel dalam satu tugas.
+- Permintaan untuk Rafif: surat cicilan dari AI menulis tanggal sebagai "2027-01-06". Seharusnya "6 Januari", karena surat ini dibaca pelanggan.
+- Pelanggan yang kasbonnya distop belum bisa diaktifkan lagi dari aplikasi, dan batas yang diturunkan belum bisa dinaikkan. Belum ada endpoint-nya.
+- Permintaan untuk Irham: nomor WA dan jumlah telat untuk satu draf. Sekarang halaman Izin membaca riwayat semua orang yang masih utang, tanpa menunda tampilnya surat.
 - Permintaan untuk Rafif: simpan `kode` error di tugas yang gagal. Sekarang hanya pesannya yang tersimpan, jadi setelah dimuat ulang FE mengenali kuota habis dari kata "kuota".
 - Permintaan untuk Irham: query nama warung. `ambilWarungId` hanya mengembalikan id, jadi Beranda sementara menulis "Warung kamu".
 - Permintaan untuk Irham: query pembayaran satu warung untuk satu bulan. Sekarang Beranda membaca riwayat semua pelanggan, empat query per orang.
@@ -179,7 +186,18 @@ Agent diuji 2026-12-29 di Chrome headless:
 - Belum diuji: pengingat yang benar-benar terkirim di dalam jam kirim.
 - Dilihat pada lebar 360, 390, dan 1280 px tanpa geser samping dan tanpa error di console. `npm run lint`, `npm run typecheck`, dan `npm run build` lolos. Data demo sudah direset.
 
+Izin dan pilihan tindakan diuji 2026-12-30 di Chrome headless:
+
+- Dengan jawaban API tiruan di browser: setujui, ubah lalu setujui, tolak, kelima tindakan, dan tolak semua pilihan. Menekan dua kali cepat hanya mengirim satu permintaan.
+- `draf_ditolak`, `draf_sudah_dikirim`, `kasbon_selesai`, surat berisi kata kasar, sesi habis, daftar gagal dimuat, dan sambungan putus setelah server menjalankan. Yang terakhir tidak pernah menampilkan "Terkirim", dan mencoba lagi tidak mengirim dua kali.
+- 0 dan 30 draf, nama 100 karakter, surat 2.000 karakter, utang Rp3.000.000.000, `prefers-reduced-motion`, dan batas jam 08.00.00 serta 20.00.00.
+- Dengan tiga draf asli dari agent di Supabase online: surat Pak Budi diubah lalu dikirim, menghasilkan satu pesan dengan isi yang baru. Pak Joko diminta membayar sebagian untuk kasbon lain, menghasilkan satu pesan. Pengingat Bu Sari ditolak, tidak ada pesan, dan menyetujuinya setelah itu dibalas 409.
+- Tombol dan pesan galat surat ada di `BilahBawah`. Dengan Supabase dan API tiruan pada 360x640, 390x844, dan 1280x800, tombolnya tidak tertutup dan isi terbawah bisa digeser sampai terlihat penuh. Dicoba dengan peringatan jam, surat panjang, pesan galat, surat tanpa kasbon, dan saat isi diubah.
+- Belum diuji dengan server asli dari halaman ini: stop kasbon, turunkan batas, temui langsung, dan ikhlaskan.
+- Dilihat pada lebar 360, 390, dan 1280 px tanpa geser samping dan tanpa error di console. `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
+- Data demo belum direset, supaya pesan Pak Budi dan Pak Joko bisa dipakai untuk halaman Pembeli.
+
 ### Langkah berikutnya
 
 - Uji `/agent` dengan AI sungguhan di dalam jam kirim.
-- Halaman Izin dan pilihan tindakan.
+- Halaman Tagihan, lunas, dan Pembeli.

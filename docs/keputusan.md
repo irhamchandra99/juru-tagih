@@ -47,3 +47,7 @@
 | 2026-12-29 | Rencana agent hanya tampil selama agent berjalan. | Server tidak menyimpannya, jadi log sebelum dan sesudah dimuat ulang tetap sama. |
 | 2026-12-29 | "Putar ulang" di gambar diganti "Hentikan", yang hanya ada selama agent berjalan. Pindah halaman tidak menghentikan agent, tetapi memuat ulang bisa menghentikannya. | Memutar ulang tidak punya arti di aplikasi. Server membatalkan agent kalau sambungannya terputus. |
 | 2026-12-29 | Kalau sambungan putus dan keadaan akhirnya tidak diketahui, tombolnya "Periksa lagi", bukan "Coba lagi". | Kerjanya mungkin sudah selesai. Menjalankan ulang bisa mengirim pengingat dua kali. |
+| 2026-12-30 | Keterangan jam kirim di Izin mengikuti jam sekarang, bukan hanya `peringatan_jam`. | `peringatan_jam` tetap `true` di siang hari, jadi tulisan "sekarang di luar jam kirim" bisa salah. |
+| 2026-12-30 | Keterangan pilihan level 3 berbeda dari gambar. "Sampai utang lama lunas" dan "Agent siapkan ringkasannya" tidak dipakai. | Server tidak membuka kasbon lagi secara otomatis, dan tidak menyiapkan ringkasan. |
+| 2026-12-30 | "Turunkan batas" hanya menerima angka di bawah batas sekarang, walaupun server menerima angka berapa pun. | Tombolnya bernama turunkan. |
+| 2026-12-30 | Hanya Ikhlaskan yang meminta konfirmasi. Tolak langsung dijalankan. | Ikhlaskan menghapus tagihan dan tidak bisa dibatalkan. Setelah menolak, agent bisa disuruh menulis lagi. |
