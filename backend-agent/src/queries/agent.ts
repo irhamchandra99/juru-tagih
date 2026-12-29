@@ -7,8 +7,23 @@ import {
   type TugasAgent,
 } from "@juru-tagih/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { bersihkanDataRahasia } from "../tools/sanitasi";
-import { ambilDrafTugas } from "./draf";
+import { ambilDrafBerdasarkanId, ambilDrafTugas } from "./draf";
+
+const skemaUuid = z.uuid();
+
+function kumpulkanIdDrafDariLangkah(langkah: Array<{ hasil: unknown }>): string[] {
+  const ids: string[] = [];
+  for (const item of langkah) {
+    if (typeof item.hasil !== "object" || item.hasil === null) continue;
+    const draf = (item.hasil as Record<string, unknown>).draf;
+    if (typeof draf !== "object" || draf === null) continue;
+    const parsed = skemaUuid.safeParse((draf as Record<string, unknown>).id);
+    if (parsed.success) ids.push(parsed.data);
+  }
+  return ids;
+}
 
 const KOLOM_TUGAS = "id, warung_id, instruksi, status, ringkasan, dibuat_pada";
 const KOLOM_LANGKAH =
@@ -127,9 +142,26 @@ export async function ambilDetailTugas(
     dibuat_pada: item.dibuat_pada,
   }));
 
+  const drafIdSudahAda = new Set(draf.map((item) => item.id));
+  const idDrafTambahan = kumpulkanIdDrafDariLangkah(langkah).filter(
+    (id) => !drafIdSudahAda.has(id),
+  );
+  const drafTambahan =
+    idDrafTambahan.length > 0
+      ? await ambilDrafBerdasarkanId(supabase, idDrafTambahan)
+      : [];
+  const semuaDraf =
+    drafTambahan.length > 0
+      ? [...draf, ...drafTambahan].sort(
+          (a, b) =>
+            b.dibuat_pada.localeCompare(a.dibuat_pada) ||
+            a.id.localeCompare(b.id),
+        )
+      : draf;
+
   return skemaDetailTugasAgent.parse({
     ...tugas,
     langkah,
-    draf,
+    draf: semuaDraf,
   });
 }

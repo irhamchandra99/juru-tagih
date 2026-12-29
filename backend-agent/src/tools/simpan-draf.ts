@@ -56,7 +56,11 @@ type ParameterSimpanDrafMenunggu = {
   antreanDraf?: Map<string, Promise<unknown>>;
 };
 
-async function denganKunciDraf<T>(
+/**
+ * Menjalankan operasi secara berurutan per kunci antrean dalam satu proses
+ * agar pemanggilan tool paralel tidak menciptakan draf atau pesan ganda.
+ */
+export async function denganKunciAntrean<T>(
   antrean: Map<string, Promise<unknown>> | undefined,
   kunci: string,
   tugas: () => Promise<T>,
@@ -86,35 +90,46 @@ async function denganKunciDraf<T>(
 
 /**
  * Menyimpan draf baru berstatus `menunggu` ke `draf_aksi`, atau mengembalikan
- * draf `menunggu` yang sudah ada untuk kombinasi `(tugas_id, pelanggan_id, kasbon_id, jenis)`.
+ * draf `menunggu` yang sudah ada di warung yang sama (lintas tugas, aman saat
+ * tombol "Coba lagi" membuat tugas baru).
+ * - Untuk `tindakan_berisiko`: satu draf `menunggu` per `(warung_id, pelanggan_id, jenis)`.
+ * - Untuk draf pesan lain: satu draf `menunggu` per `(warung_id, pelanggan_id, kasbon_id, jenis)`.
  * Dipakai oleh tool `simpanDraf` dan fallback jam tutup di `kirimPesan`.
  */
 export async function simpanAtauAmbilDrafMenunggu(
   supabase: SupabaseClient,
   parameter: ParameterSimpanDrafMenunggu,
 ): Promise<{ tersimpan: true; duplikat: boolean; draf: DrafAksi }> {
-  const kunci = [
-    parameter.tugasId,
-    parameter.pelangganId,
-    parameter.kasbonId ?? "null",
-    parameter.jenis,
-  ].join(":");
+  const adalahTindakanBerisiko = parameter.jenis === "tindakan_berisiko";
+  const kunci = adalahTindakanBerisiko
+    ? ["draf", parameter.warungId, parameter.pelangganId, parameter.jenis].join(
+        ":",
+      )
+    : [
+        "draf",
+        parameter.warungId,
+        parameter.pelangganId,
+        parameter.kasbonId ?? "null",
+        parameter.jenis,
+      ].join(":");
 
-  return denganKunciDraf(parameter.antreanDraf, kunci, async () => {
+  return denganKunciAntrean(parameter.antreanDraf, kunci, async () => {
     let queryAda = supabase
       .from("draf_aksi")
       .select(KOLOM_DRAF)
-      .eq("tugas_id", parameter.tugasId)
+      .eq("warung_id", parameter.warungId)
       .eq("pelanggan_id", parameter.pelangganId)
       .eq("jenis", parameter.jenis)
       .eq("status", "menunggu")
       .order("dibuat_pada", { ascending: true })
       .limit(1);
 
-    queryAda =
-      parameter.kasbonId !== null
-        ? queryAda.eq("kasbon_id", parameter.kasbonId)
-        : queryAda.is("kasbon_id", null);
+    if (!adalahTindakanBerisiko) {
+      queryAda =
+        parameter.kasbonId !== null
+          ? queryAda.eq("kasbon_id", parameter.kasbonId)
+          : queryAda.is("kasbon_id", null);
+    }
 
     const { data: daftarAda, error: errorCek } = await queryAda;
     if (errorCek) throw errorCek;
