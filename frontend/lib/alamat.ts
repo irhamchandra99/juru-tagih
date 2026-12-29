@@ -13,6 +13,11 @@ export function alamatAgent(instruksi: string) {
   return `/agent?${new URLSearchParams({ instruksi })}`;
 }
 
+/** Nota publik yang dibuka dari /pembeli, supaya tombol tutupnya kembali ke sana. */
+export function alamatNota(linkTagihan: string, pelangganId: string) {
+  return `${linkTagihan}?${new URLSearchParams({ dari: pelangganId })}`;
+}
+
 /** /pembeli dengan pesan milik satu pelanggan. */
 export function alamatPembeli(pelangganId: string) {
   return `/pembeli?${new URLSearchParams({ pelanggan_id: pelangganId })}`;

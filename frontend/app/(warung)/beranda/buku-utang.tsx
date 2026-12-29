@@ -3,6 +3,7 @@
 import type { DrafDenganInfo } from "@juru-tagih/shared";
 import { useState } from "react";
 
+import { BarisWajah } from "@/components/baris-wajah";
 import { HalamanBuku } from "@/components/halaman-buku";
 import { useDraf } from "@/components/penyedia-draf";
 import { TautanTombol, Tombol } from "@/components/tombol";
@@ -11,8 +12,6 @@ import type { OrangUtang } from "@/lib/beranda";
 import { drafMilik } from "@/lib/draf";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import { cn } from "@/lib/utils";
-
-import { BarisWajah } from "./baris-wajah";
 
 const KELAS_TOMBOL = "h-12 w-full text-base";
 
@@ -24,7 +23,12 @@ export function BukuUtang({ orang }: { orang: OrangUtang[] }) {
 
   return (
     <>
-      <BarisWajah orang={orang} idTerpilih={kini.id} onPilih={setDipilih} />
+      <BarisWajah
+        orang={orang}
+        label="Yang masih utang"
+        idTerpilih={kini.id}
+        onPilih={setDipilih}
+      />
       <div className="mt-4 mr-[22px] ml-6">
         <HalamanBuku>
           <div key={kini.id} className={cn(dipilih && "animate-balik")}>

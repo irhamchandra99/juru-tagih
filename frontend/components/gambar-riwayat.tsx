@@ -73,12 +73,18 @@ export function gambarBarang(barang: string): JenisGambar {
   return cocok ? (cocok[1].toLowerCase() as JenisGambar) : "belanja";
 }
 
-export function GambarRiwayat({ jenis }: { jenis: JenisGambar }) {
+export function GambarRiwayat({
+  jenis,
+  ukuran = 38,
+}: {
+  jenis: JenisGambar;
+  ukuran?: number;
+}) {
   const { latar, isi } = GAMBAR[jenis];
   return (
     <svg
-      width="38"
-      height="38"
+      width={ukuran}
+      height={ukuran}
       viewBox="0 0 48 48"
       aria-hidden="true"
       className={cn("shrink-0 rounded-[12px]", latar)}

@@ -16,6 +16,7 @@
   --color-biru-tua: var(--biru-tua);
   --color-biru-pusat: var(--biru-pusat);
   --color-biru-pucat: var(--biru-pucat);
+  --color-layar-hp: var(--layar-hp);
   --color-latar: var(--latar);
   --color-kertas: var(--kertas);
   --color-garis: var(--garis);
@@ -74,6 +75,7 @@
   --biru-tua: #0a3bb8;
   --biru-pusat: #2b7deb;
   --biru-pucat: #edf4ff;
+  --layar-hp: #e3edfb; /* Latar obrolan di HP pembeli */
   --latar: #eff4fc;
   --kertas: #ffffff;
   --garis: #d5e2f5;

@@ -115,25 +115,27 @@ Diuji 2026-12-26 secara lokal terhadap build production (`next start`) dan proje
 - `/izin/[id]` untuk surat: ubah isi, tolak, serta setujui dan kirim. "Terkirim" baru tampil setelah server menjawab, lalu ada tombol ke draf berikutnya. Fakta di bawah surat dihitung dari data. Pengingat yang ditahan menampilkan keterangan jam kirim sesuai jam sekarang.
 - `/izin/[id]` untuk level 3: lima pilihan tanpa pilihan awal, isian batas baru, pilihan kasbon, konfirmasi Ikhlaskan, dan "Tolak semua pilihan".
 - Penolakan server tampil dengan pesannya, dan daftar draf diambil ulang.
+- `/tagihan/[token]`: publik tanpa login dan tanpa menu, `noindex`, dan tanpa referrer. Rincian, cicilan yang masuk, sisa, lalu bayar separuh, lunas, atau nominal lain. Kasbon lunas (halaman buku dengan cap LUNAS), diikhlaskan, token salah, dan gagal dimuat punya tampilan sendiri tanpa tombol bayar.
+- Kalau jawaban pembayaran putus, notanya diperiksa dulu sebelum boleh membayar lagi, supaya tidak terbayar dua kali.
+- `/pembeli`: pilih pelanggan, lalu pesan yang ia terima dengan kartu nota. Bawaannya pelanggan dengan pesan terbaru, dan `pelanggan_id` dari alamat dibaca. Pesan tanpa link tampil tanpa kartu nota.
+- Setelah membayar, Beranda, Pelanggan, dan Pembeli di tab yang sama menampilkan sisa yang baru.
 
 ### Belum
 
-- Halaman Pembeli dan Tagihan.
 - Pengingat yang benar-benar terkirim dari `/agent` di dalam jam kirim belum diuji.
 - Gerak dari tabel Gerak, selain tombol yang mengecil, balikan halaman di Beranda dan Catat, ayunan nota di Pelanggan, dan surat terbang di Izin.
 - Pemeriksaan di HP sungguhan, termasuk ruang aman layar berponi.
 
 ### Masalah
 
-- Menu dan tombol ke Pembeli masih membalas 404 sampai halamannya dibuat.
-- Halaman pelanggan sudah mengirim `/pembeli?pelanggan_id=<id>` lewat alamat, tetapi belum ada yang membacanya. Alamatnya dibuat di `frontend/lib/alamat.ts`.
+- Beranda yang terbuka di tab lain tidak berubah sendiri setelah pembayaran. Halamannya perlu dimuat ulang.
 - Dua percobaan dengan AI sungguhan pada 2026-12-29 malam gagal sebelum langkah pertama: timeout 55 detik, lalu 503 dari penyedia AI. Percobaan pada 2026-12-30 pukul 00.19 berhasil. Penyebab kegagalannya belum diketahui, jadi masih perlu diperiksa Rafif, termasuk model yang dipakai.
 - "Coba lagi" setelah agent gagal di tengah menjalankan instruksinya dari awal. Pengingat yang sudah terkirim bisa terkirim lagi, dan draf yang sudah ada bisa dobel, karena server hanya mencegah draf dobel dalam satu tugas.
 - Permintaan untuk Rafif: surat cicilan dari AI menulis tanggal sebagai "2027-01-06". Seharusnya "6 Januari", karena surat ini dibaca pelanggan.
 - Pelanggan yang kasbonnya distop belum bisa diaktifkan lagi dari aplikasi, dan batas yang diturunkan belum bisa dinaikkan. Belum ada endpoint-nya.
 - Permintaan untuk Irham: nomor WA dan jumlah telat untuk satu draf. Sekarang halaman Izin membaca riwayat semua orang yang masih utang, tanpa menunda tampilnya surat.
 - Permintaan untuk Rafif: simpan `kode` error di tugas yang gagal. Sekarang hanya pesannya yang tersimpan, jadi setelah dimuat ulang FE mengenali kuota habis dari kata "kuota".
-- Permintaan untuk Irham: query nama warung. `ambilWarungId` hanya mengembalikan id, jadi Beranda sementara menulis "Warung kamu".
+- Permintaan untuk Irham: query nama warung. `ambilWarungId` hanya mengembalikan id, jadi Beranda, Izin, dan Pembeli sementara menulis "Warung kamu". Halaman tagihan sudah memakai nama aslinya.
 - Permintaan untuk Irham: query pembayaran satu warung untuk satu bulan. Sekarang Beranda membaca riwayat semua pelanggan, empat query per orang.
 - Permintaan untuk Irham: `batas_kasbon` dan `status` di `GET /api/pelanggan`. Sekarang Catat mengambil `GET /api/pelanggan/:id` setiap kali orangnya dipilih, dan respons itu ikut membawa token tagihan ke browser walaupun langsung dibuang.
 
@@ -197,7 +199,17 @@ Izin dan pilihan tindakan diuji 2026-12-30 di Chrome headless:
 - Dilihat pada lebar 360, 390, dan 1280 px tanpa geser samping dan tanpa error di console. `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
 - Data demo belum direset, supaya pesan Pak Budi dan Pak Joko bisa dipakai untuk halaman Pembeli.
 
+Tagihan, lunas, dan Pembeli diuji 2026-12-30 di Chrome headless:
+
+- Dengan data asli: pesan Pak Budi dibuka di Pembeli, notanya dibayar Rp60.000 dua kali sampai lunas, dan setiap tombol bayar ditekan dua kali cepat. Yang tercatat tetap dua pembayaran. Total di Beranda dan Pelanggan turun dari Rp818.000 menjadi Rp698.000. Nota Pak Budi dan Pak Joko juga terbuka di jendela tanpa sesi login. Nota Pak Joko tidak dibayar.
+- Langkah "suruh agent, setujui surat" memakai pesan yang sudah terkirim dari uji Izin, jadi tidak dijalankan ulang.
+- Dengan Supabase tiruan: 0, 2, dan 12 cicilan, sisa Rp1 dan Rp1.000.000.000, nama dan barang panjang, diikhlaskan, token salah, database gagal, nominal melebihi sisa, kasbon dilunasi di tempat lain, jawaban pembayaran putus, 0 dan 31 pelanggan, serta pesan tanpa link.
+- Token tidak muncul di log server. Halaman publik tidak memuat nomor WA.
+- Dilihat pada 360x640, 390x844, dan 1280x800 tanpa geser samping dan tanpa error di console. `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
+- Data demo belum direset. Kasbon Pak Budi sekarang lunas.
+
 ### Langkah berikutnya
 
 - Uji `/agent` dengan AI sungguhan di dalam jam kirim.
-- Halaman Tagihan, lunas, dan Pembeli.
+- Tampilan laptop dan gerak, termasuk hentakan cap LUNAS.
+- Reset data demo sebelum mengulang alur penuh.

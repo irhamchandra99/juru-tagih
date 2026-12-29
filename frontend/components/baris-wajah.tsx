@@ -1,28 +1,39 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { TitikTampilan, useTampilan } from "@/components/titik-tampilan";
 import { Wajah } from "@/components/wajah";
-import type { OrangUtang } from "@/lib/beranda";
 import { useSeret } from "@/lib/seret";
 import { cn } from "@/lib/utils";
 
 const PER_TAMPILAN = 5;
 
 type Props = {
-  orang: OrangUtang[];
+  orang: { id: string; nama: string }[];
+  /** Nama deretan untuk pembaca layar. */
+  label: string;
   idTerpilih: string;
   onPilih: (id: string) => void;
 };
 
 /** Lima wajah per tampilan. Gesernya selalu berhenti di tepi satu wajah. */
-export function BarisWajah({ orang, idTerpilih, onPilih }: Props) {
+export function BarisWajah({ orang, label, idTerpilih, onPilih }: Props) {
   const { tampilan, jumlah, onScroll } = useTampilan(orang.length, PER_TAMPILAN);
   const seret = useSeret<HTMLUListElement>();
+  const deret = useRef<HTMLUListElement>(null);
+
+  // Yang terpilih sejak awal bisa ada di tampilan berikutnya.
+  useEffect(() => {
+    const terpilih = deret.current?.querySelector('[aria-pressed="true"]');
+    terpilih?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, []);
 
   return (
     <div className="px-4">
       <ul
-        aria-label="Yang masih utang"
+        ref={deret}
+        aria-label={label}
         onScroll={onScroll}
         {...seret}
         className="geser flex h-[90px] snap-x snap-mandatory overflow-y-hidden"

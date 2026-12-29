@@ -51,3 +51,9 @@
 | 2026-12-30 | Keterangan pilihan level 3 berbeda dari gambar. "Sampai utang lama lunas" dan "Agent siapkan ringkasannya" tidak dipakai. | Server tidak membuka kasbon lagi secara otomatis, dan tidak menyiapkan ringkasan. |
 | 2026-12-30 | "Turunkan batas" hanya menerima angka di bawah batas sekarang, walaupun server menerima angka berapa pun. | Tombolnya bernama turunkan. |
 | 2026-12-30 | Hanya Ikhlaskan yang meminta konfirmasi. Tolak langsung dijalankan. | Ikhlaskan menghapus tagihan dan tidak bisa dibatalkan. Setelah menolak, agent bisa disuruh menulis lagi. |
+| 2026-12-30 | Halaman tagihan membaca data dengan client admin di Server Component, dan errornya dicatat lewat `catatError`. | Pembacanya tidak login. Isi error database bisa memuat token, jadi tidak boleh masuk log. |
+| 2026-12-30 | Tombol tutup di nota hanya ada kalau dibuka dari Pembeli, lewat `?dari=<id pelanggan>`. | Pelanggan yang membuka link sendiri tidak punya halaman untuk kembali. |
+| 2026-12-30 | Halaman lunas tidak menampilkan wajah dan tombol "Kirim nota" seperti di gambar. | Halaman publik tidak boleh menampilkan wajah, dan belum ada fungsi mengirim nota. |
+| 2026-12-30 | Kartu nota di Pembeli menampilkan sisa sekarang, bukan sisa saat pesan dikirim. Pesan terbaru ada di atas. | Setelah membayar, kartunya ikut berubah. Pesan yang baru disetujui langsung terlihat. |
+| 2026-12-30 | Pilihan pelanggan di Pembeli disimpan di alamat, bukan di browser. | Browser hanya menerima link nota milik orang yang sedang dilihat. |
+| 2026-12-30 | Token warna `--layar-hp` ditambah untuk latar obrolan di Pembeli. | Warnanya ada di gambar tetapi belum bernama. |
