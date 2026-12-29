@@ -69,3 +69,16 @@ const tanggalIso = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA });
 export function tanggalHariIni() {
   return tanggalIso.format(new Date());
 }
+
+const jam = new Intl.DateTimeFormat("id-ID", {
+  timeZone: ZONA,
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** "15.20", atau "28 Desember, 15.20" kalau bukan hari ini menurut WIB. */
+export function formatJam(waktu: string, sekarang = new Date()) {
+  const t = new Date(waktu);
+  const hariIni = tanggalIso.format(t) === tanggalIso.format(sekarang);
+  return hariIni ? jam.format(t) : `${formatTanggal(t)}, ${jam.format(t)}`;
+}

@@ -1,6 +1,6 @@
 # Laporan Phase 2: Fitur inti (28–30 Des)
 
-Terakhir diperbarui: 2026-12-29
+Terakhir diperbarui: 2026-12-30
 
 ## BE Data
 
@@ -108,17 +108,24 @@ Diuji 2026-12-26 secara lokal terhadap build production (`next start`) dan proje
 - `/catat`: nama dengan saran pelanggan yang cocok (empat wajah per tampilan, dengan titik penanda kalau lebih), pelanggan baru langsung dari formulir, barang dengan tombol cepat, nominal, janji bayar, dan sisa batas yang dihitung langsung. Membaca `pelanggan_id` dari alamat. Setelah tersimpan, halaman membalik dan menampilkan total utang terbaru.
 - `/pelanggan/baru`: nama dengan wajah yang mengikutinya, nomor WA, dan batas kasbon.
 - Kalau jawaban server putus, percobaan berikutnya memeriksa dulu apakah pelanggan atau kasbonnya sudah tersimpan, supaya tidak tercatat dua kali.
+- `/agent`: isian instruksi dengan saran, rencana dan baris kerja selama agent berjalan, turus kemajuan, lalu hasil per orang. Id tugas disimpan di alamat, jadi log yang sama tampil setelah dimuat ulang. Tugas yang masih berjalan diperiksa ulang tiap 3 detik, paling lama 90 detik.
+- `lib/agent.ts` (pembaca stream) dan `lib/kerja-agent.ts` (event atau log menjadi baris kerja, dipakai untuk stream dan hasil GET).
+- Pengingat yang ditahan karena di luar jam kirim tampil sebagai "Menunggu izin, di luar jam kirim", bukan gagal.
 
 ### Belum
 
-- Halaman Agent, Izin, Pembeli, dan Tagihan.
+- Halaman Izin, Pembeli, dan Tagihan.
+- Pengingat yang benar-benar terkirim dari `/agent` di dalam jam kirim belum diuji.
 - Gerak dari tabel Gerak, selain tombol yang mengecil, balikan halaman di Beranda dan Catat, dan ayunan nota di Pelanggan.
 - Pemeriksaan di HP sungguhan, termasuk ruang aman layar berponi.
 
 ### Masalah
 
-- Menu dan tombol ke Agent, Izin, dan Pembeli masih membalas 404 sampai halamannya dibuat.
-- Halaman pelanggan sudah mengirim isian awal lewat alamat, tetapi belum ada yang membacanya: `/agent?instruksi=<teks>`, dan `/pembeli?pelanggan_id=<id>`. Alamatnya dibuat di `frontend/lib/alamat.ts`. `/agent` tidak boleh langsung menjalankan instruksi itu.
+- Menu dan tombol ke Izin, dan Pembeli masih membalas 404 sampai halamannya dibuat.
+- Halaman pelanggan sudah mengirim `/pembeli?pelanggan_id=<id>` lewat alamat, tetapi belum ada yang membacanya. Alamatnya dibuat di `frontend/lib/alamat.ts`.
+- Dua percobaan dengan AI sungguhan pada 2026-12-29 malam gagal sebelum langkah pertama: timeout 55 detik, lalu 503 dari penyedia AI. Percobaan pada 2026-12-30 pukul 00.19 berhasil. Penyebab kegagalannya belum diketahui, jadi masih perlu diperiksa Rafif, termasuk model yang dipakai.
+- "Coba lagi" setelah agent gagal di tengah menjalankan instruksinya dari awal. Pengingat yang sudah terkirim bisa terkirim lagi, dan draf yang sudah ada bisa dobel, karena server hanya mencegah draf dobel dalam satu tugas.
+- Permintaan untuk Rafif: simpan `kode` error di tugas yang gagal. Sekarang hanya pesannya yang tersimpan, jadi setelah dimuat ulang FE mengenali kuota habis dari kata "kuota".
 - Permintaan untuk Irham: query nama warung. `ambilWarungId` hanya mengembalikan id, jadi Beranda sementara menulis "Warung kamu".
 - Permintaan untuk Irham: query pembayaran satu warung untuk satu bulan. Sekarang Beranda membaca riwayat semua pelanggan, empat query per orang.
 - Permintaan untuk Irham: `batas_kasbon` dan `status` di `GET /api/pelanggan`. Sekarang Catat mengambil `GET /api/pelanggan/:id` setiap kali orangnya dipilih, dan respons itu ikut membawa token tagihan ke browser walaupun langsung dibuang.
@@ -161,6 +168,18 @@ Catat dan Tambah pelanggan diuji 2026-12-29 di Chrome headless dengan project Su
 - Belum diuji: warung tanpa pelanggan, keadaan memuat dan gagal dari halaman servernya, dan keyboard HP sungguhan.
 - Data demo sudah direset. `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
 
+Agent diuji 2026-12-29 di Chrome headless:
+
+- Dengan event buatan: normal, tanpa kasbon telat, jawaban tanpa hasil, gagal di tengah, kuota habis, tool yang ditolak, dan pengingat yang ditahan karena jam. Tampilan setelah dimuat ulang sama persis untuk semuanya.
+- Stream dipotong per 1 byte dan di tengah huruf: tetap terbaca utuh. Dua klik cepat hanya mengirim satu permintaan.
+- Stream putus, tombol Hentikan, server tidak terjangkau, tugas yang sudah direset, tugas yang macet, layanan belum siap, dan sesi habis.
+- Dengan model tiruan lokal, tetapi tool, database, dan stream asli, pukul 23.31 WIB: satu instruksi menghasilkan draf Pak Budi dan Pak Joko, pengingat Bu Sari ditahan menjadi draf, dan log tetap ada setelah dimuat ulang.
+- Dengan AI sungguhan, dua kali: keduanya gagal di layanan AI. Pesan server dan tombol "Coba lagi" tampil.
+- Dengan AI sungguhan, 2026-12-30 pukul 00.19: berhasil. Pengingat Bu Sari ditahan karena di luar jam kirim.
+- Belum diuji: pengingat yang benar-benar terkirim di dalam jam kirim.
+- Dilihat pada lebar 360, 390, dan 1280 px tanpa geser samping dan tanpa error di console. `npm run lint`, `npm run typecheck`, dan `npm run build` lolos. Data demo sudah direset.
+
 ### Langkah berikutnya
 
-- Halaman Agent, membaca `instruksi` dari alamat tanpa langsung menjalankannya.
+- Uji `/agent` dengan AI sungguhan di dalam jam kirim.
+- Halaman Izin dan pilihan tindakan.

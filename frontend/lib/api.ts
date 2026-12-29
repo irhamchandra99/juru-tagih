@@ -13,6 +13,24 @@ export class GalatApi extends Error {
   }
 }
 
+const PESAN_UMUM = "Ada gangguan di server. Coba lagi.";
+
+/** Error jaringan sebelum server menjawab. */
+export function galatSambungan() {
+  return new GalatApi(
+    "gagal_server",
+    "Tidak bisa tersambung. Periksa internetmu, lalu coba lagi.",
+  );
+}
+
+/** Error dari isi respons yang gagal. */
+export function galatDariIsi(isi: unknown) {
+  const galat = skemaError.safeParse(isi);
+  return galat.success
+    ? new GalatApi(galat.data.error.kode, galat.data.error.pesan)
+    : new GalatApi("gagal_server", PESAN_UMUM);
+}
+
 /** Bagian skema Zod yang dipakai di sini. Skemanya sendiri ada di shared. */
 type Skema<T> = {
   safeParse(
@@ -26,8 +44,6 @@ type Opsi = {
   body?: unknown;
   signal?: AbortSignal;
 };
-
-const PESAN_UMUM = "Ada gangguan di server. Coba lagi.";
 
 /**
  * Memanggil API sendiri dan mengembalikan isi `data`, atau melempar GalatApi.
@@ -54,21 +70,12 @@ export async function panggilApi<T>(
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new GalatApi(
-      "gagal_server",
-      "Tidak bisa tersambung. Periksa internetmu, lalu coba lagi.",
-    );
+    throw galatSambungan();
   }
 
   const isi: unknown = await respons.json().catch(() => null);
 
-  if (!respons.ok) {
-    const galat = skemaError.safeParse(isi);
-    if (galat.success) {
-      throw new GalatApi(galat.data.error.kode, galat.data.error.pesan);
-    }
-    throw new GalatApi("gagal_server", PESAN_UMUM);
-  }
+  if (!respons.ok) throw galatDariIsi(isi);
 
   if (typeof isi !== "object" || isi === null || !("data" in isi)) {
     throw new GalatApi("gagal_server", PESAN_UMUM);
