@@ -1,6 +1,6 @@
 # Laporan Phase 2: Fitur inti (28–30 Des)
 
-Terakhir diperbarui: 2026-12-26
+Terakhir diperbarui: 2026-12-29
 
 ## BE Data
 
@@ -98,16 +98,23 @@ Diuji 2026-12-26 secara lokal terhadap build production (`next start`) dan proje
 - Komponen bersama di `frontend/components/`: wajah, turus, logo, halaman buku, lembar sobekan, nota gantung dan talinya, cap lunas, menu bawah, menu samping, kepala layar, tombol, dan isian garis.
 - `lib/format.ts` (rupiah, rupiah pendek, tanggal WIB) dan `lib/nama.ts` (sapaan).
 - Halaman contoh `/gaya`, hanya ada saat pengembangan.
+- Masuk di `/`: tombol demo, keadaan gagal, dan langsung ke `/beranda` kalau sudah punya sesi.
+- `lib/api.ts` (pembungkus fetch, error membawa `kode` dan `pesan`) dan `lib/sesi.ts` (cek sesi di server).
+- Kerangka `app/(warung)/layout.tsx`: cek sesi, menu bawah, menu samping, dan jumlah draf dari `GET /api/draf`.
+- `/beranda` dengan data asli: total kasbon, total telat, baris wajah, halaman buku per orang, dan uang masuk bulan ini. Keadaan memuat, kosong, dan gagal sudah ada.
+- Reset data demo dengan konfirmasi, dari tombol menu di HP dan dari menu samping di laptop.
 
 ### Belum
 
-- Semua halaman yang memakai data: Masuk, Beranda, Catat, Pelanggan, Agent, Izin, Pembeli, dan Tagihan.
-- Gerak dari tabel Gerak, selain tombol yang mengecil saat ditekan.
+- Halaman Catat, Pelanggan, Agent, Izin, Pembeli, dan Tagihan.
+- Gerak dari tabel Gerak, selain tombol yang mengecil dan balikan halaman di Beranda.
 - Pemeriksaan di HP sungguhan, termasuk ruang aman layar berponi.
 
 ### Masalah
 
-- Alamat di menu masih membalas 404 sampai halamannya dibuat.
+- Menu dan tombol Beranda ke Catat, Pelanggan, Agent, Izin, dan Pembeli masih membalas 404 sampai halamannya dibuat.
+- Permintaan untuk Irham: query nama warung. `ambilWarungId` hanya mengembalikan id, jadi Beranda sementara menulis "Warung kamu".
+- Permintaan untuk Irham: query pembayaran satu warung untuk satu bulan. Sekarang Beranda membaca riwayat semua pelanggan, empat query per orang.
 
 ### Bukti
 
@@ -118,6 +125,15 @@ Diuji 2026-12-29 secara lokal:
 - `/gaya` dilihat di Chrome headless pada lebar 360, 390, dan 1280 px: tanpa geser samping, tanpa error di console, dan semua tombol serta tautan minimal 44 px.
 - Nota bisa dipilih, tombol nonaktif selama memproses, dan wajah berubah mengikuti nama yang diketik.
 
+Masuk, Beranda, dan reset diuji 2026-12-29 di Chrome headless:
+
+- Dengan project Supabase online: masuk, Beranda, dan reset berjalan. Total Rp818.000, telat Rp668.000, dan uang masuk Rp193.000 sama dengan hitungan dari API. Setelah reset, id berganti dan lencana Izin hilang.
+- Tanpa sesi, `/beranda` kembali ke `/`. Dengan sesi, `/` langsung ke `/beranda`.
+- `token_tagihan` dan `nomor_wa` tidak ada di HTML Beranda.
+- Dengan Supabase tiruan lokal: 0, 1, 6, dan 30 orang, server lambat, server gagal, draf gagal, masuk gagal, dan reset ditolak. Baris wajah selalu berhenti dengan lima wajah utuh.
+- Dilihat pada lebar 360, 390, dan 1280 px tanpa geser samping.
+- `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
+
 ### Langkah berikutnya
 
-- Masuk, kerangka `(warung)`, Beranda, dan reset demo.
+- Halaman Catat dan Pelanggan.

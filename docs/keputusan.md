@@ -35,3 +35,5 @@
 | 2026-12-29 | `@custom-variant dark` dipertahankan walaupun tema gelap dihapus. | Tanpa itu, kelas `dark:` di komponen shadcn mengikuti tema gelap perangkat. |
 | 2026-12-29 | Panjang nota gantung memakai tinggi minimum, bukan tinggi tetap. | Dengan rumus saja, turus pada utang di bawah sekitar Rp35.000 keluar dari kertas. |
 | 2026-12-29 | Wajah kelima nama demo tidak dipakai untuk nama lain. Nama lain memakai empat wajah yang tersisa. | Pelanggan baru tidak tertukar dengan pelanggan demo. Akibatnya, semua pelanggan perempuan di luar demo berwajah sama. |
+| 2026-12-29 | "Sudah masuk bulan ini" membaca riwayat semua pelanggan, bukan hanya yang masih utang seperti di `frontend/AGENTS.md`. Bagian ini dimuat terpisah dari isi utama Beranda. | Tanpa itu, uang dari pelanggan yang baru melunasi hilang dari jumlah bulan ini. Bisa diganti kalau sudah ada query pembayaran per bulan. |
+| 2026-12-29 | Di Beranda, orang yang belum telat mendapat tombol "Lihat pelanggan", bukan "Suruh agent nagih". | Mengikuti gambar. Agent hanya menagih kasbon yang sudah lewat janji. |

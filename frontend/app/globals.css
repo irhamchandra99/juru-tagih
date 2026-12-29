@@ -59,6 +59,8 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
+  --animate-balik: balik 280ms ease-out;
+
   --shadow-kertas: 0 10px 20px rgba(6, 32, 110, 0.2);
   --shadow-menu: 0 8px 24px rgba(10, 47, 134, 0.16);
 }
@@ -140,6 +142,19 @@
   --input: var(--garis-isian);
   --ring: var(--biru);
   --radius: 0.625rem;
+}
+
+/* Isi halaman buku berganti, seperti lembar yang dibalik dari sisi ring */
+@keyframes balik {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-28deg);
+    transform-origin: left center;
+  }
+  to {
+    transform: perspective(900px);
+    transform-origin: left center;
+  }
 }
 
 @layer base {

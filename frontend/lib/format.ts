@@ -45,3 +45,14 @@ export function formatTanggal(tanggal: string | Date, sekarang = new Date()) {
   const tahunIni = tahun.format(waktu) === tahun.format(sekarang);
   return (tahunIni ? tanggalPendek : tanggalLengkap).format(waktu);
 }
+
+const bulanTahun = new Intl.DateTimeFormat("en-US", {
+  timeZone: ZONA,
+  month: "numeric",
+  year: "numeric",
+});
+
+/** Apakah kedua waktu ada di bulan dan tahun yang sama menurut WIB. */
+export function bulanSama(a: string | Date, b: string | Date) {
+  return bulanTahun.format(new Date(a)) === bulanTahun.format(new Date(b));
+}
