@@ -18,7 +18,7 @@ import { wajibSesi } from "@/lib/sesi";
 import { cn } from "@/lib/utils";
 
 import { BukuUtang } from "./buku-utang";
-import { KepalaBeranda } from "./kepala-beranda";
+import { DaftarMasuk } from "./daftar-masuk";
 
 export const metadata: Metadata = { title: "Beranda - Juru Tagih" };
 
@@ -36,7 +36,6 @@ export default async function Beranda() {
 
   return (
     <>
-      <KepalaBeranda />
       <div className="mt-4 flex items-end justify-between gap-3 px-4 text-white">
         <div className="min-w-0">
           <p>Kasbon belum dibayar</p>
@@ -107,12 +106,19 @@ export default async function Beranda() {
       )}
 
       {pelanggan.length > 0 && (
-        <section aria-labelledby="judul-masuk" className="px-4 pt-[34px]">
+        <section
+          aria-labelledby="judul-masuk"
+          className={cn(
+            "mt-[34px]",
+            // Tanpa halaman buku, bagian ini naik ke gradasi yang masih biru.
+            orang.length > 0 ? "px-4" : "mx-4 rounded-[20px] bg-kertas p-4",
+          )}
+        >
           <Suspense
             fallback={
               <>
                 <h2 id="judul-masuk" className="text-lg font-semibold">
-                  Sudah masuk bulan ini
+                  Sudah masuk 30 hari ini
                 </h2>
                 <div role="status" className="mt-1">
                   <span className="sr-only">Memuat…</span>
@@ -138,7 +144,7 @@ export default async function Beranda() {
 
 /**
  * Riwayat orang yang sudah lunas ikut dibaca. Tanpa itu, uang dari kasbon yang
- * baru dilunasi hilang dari jumlah bulan ini.
+ * baru dilunasi hilang dari jumlah 30 hari ini.
  */
 async function SudahMasuk({
   supabase,
@@ -157,7 +163,7 @@ async function SudahMasuk({
     <>
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="judul-masuk" className="text-lg font-semibold">
-          Sudah masuk bulan ini
+          Sudah masuk 30 hari ini
         </h2>
         {masuk.length > 0 && (
           <p className="text-sm whitespace-nowrap text-tinta-redup">
@@ -170,11 +176,11 @@ async function SudahMasuk({
       )}
       {masuk.length === 0 ? (
         <p className="mt-2 text-tinta-redup">
-          Belum ada pembayaran bulan ini.
+          Belum ada pembayaran 30 hari ini.
         </p>
       ) : (
-        <ul className="mt-1">
-          {masuk.map((m) => (
+        <DaftarMasuk
+          baris={masuk.map((m) => (
             <li
               key={m.kunci}
               className="flex items-center gap-3 border-b border-garis py-2.5 last:border-b-0"
@@ -194,7 +200,7 @@ async function SudahMasuk({
               </span>
             </li>
           ))}
-        </ul>
+        />
       )}
     </>
   );

@@ -9,14 +9,17 @@ const SAPAAN: Record<string, "perempuan" | "laki-laki"> = {
   bang: "laki-laki",
 };
 
-/** Memisahkan sapaan di kata pertama. "Pak Joko" menjadi "Joko" dan kelompok laki-laki. */
+/** Memisahkan sapaan di kata pertama. "Pak Joko" menjadi "Pak", "Joko", dan kelompok laki-laki. */
 export function pisahSapaan(nama: string) {
   const [pertama = "", ...lainnya] = nama.trim().split(/\s+/);
   const kunci = pertama.toLowerCase().replace(/\.$/, "");
   const kelompok = Object.hasOwn(SAPAAN, kunci) ? SAPAAN[kunci] : null;
-  const panggilan =
-    kelompok && lainnya.length > 0 ? lainnya.join(" ") : nama.trim();
-  return { kelompok, panggilan };
+  const terpisah = kelompok !== null && lainnya.length > 0;
+  return {
+    kelompok,
+    sapaan: terpisah ? pertama : "",
+    panggilan: terpisah ? lainnya.join(" ") : nama.trim(),
+  };
 }
 
 /** Untuk membandingkan nama: huruf besar dan spasi berlebih tidak berpengaruh. */

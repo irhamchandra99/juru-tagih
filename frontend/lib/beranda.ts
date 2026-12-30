@@ -1,6 +1,6 @@
 import type { Level, RiwayatPelanggan } from "@juru-tagih/shared";
 
-import { bulanSama } from "@/lib/format";
+import { dalamHariTerakhir } from "@/lib/format";
 
 /** Isi halaman buku satu orang. Sengaja tanpa token_tagihan dan nomor_wa. */
 export type OrangUtang = {
@@ -60,7 +60,7 @@ export function hitungTotalTelat(riwayat: RiwayatPelanggan[]) {
     .reduce((jumlah, k) => jumlah + (k.telat ? k.sisa : 0), 0);
 }
 
-/** Pembayaran di bulan berjalan menurut WIB, terbaru di atas. */
+/** Pembayaran 30 hari terakhir menurut WIB, terbaru di atas. */
 export function susunUangMasuk(
   riwayat: RiwayatPelanggan[],
   sekarang = new Date(),
@@ -78,6 +78,6 @@ export function susunUangMasuk(
         })),
       ),
     )
-    .filter((b) => bulanSama(b.dibayarPada, sekarang))
+    .filter((b) => dalamHariTerakhir(b.dibayarPada, 30, sekarang))
     .sort((a, b) => Date.parse(b.dibayarPada) - Date.parse(a.dibayarPada));
 }

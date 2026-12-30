@@ -1,6 +1,6 @@
 # Uji Langkah 9
 
-Diuji 2026-12-30 di laptop dengan Chrome headless, dari branch `fe-dasar`. Status di bawah ini per 2026-12-30, setelah perbaikan FE.
+Diuji 2026-12-30 di laptop dengan Chrome headless, dari branch `fe-dasar`. Status di bawah ini per 2026-12-31, setelah perbaikan FE kedua.
 
 Cara uji:
 
@@ -36,10 +36,10 @@ Diurutkan dari yang paling mengganggu demo.
 | 9 | Beranda, Izin, dan Pembeli menulis "Warung kamu", bukan nama warungnya. Perlu query nama warung dulu. | BE Data, lalu FE | Belum |
 | 10 | Kontras teks putih di laptop kurang dari 4,5:1: menu "Pembeli" 4,41 dan nama di Beranda 4,46. | FE | Selesai |
 | 11 | Tombol "Hentikan" 3,8:1 di laptop dan sekitar 3,4:1 di HP. Keterangan "Pengiriman ini simulasi." di surat 4,45:1 di HP. Ditemukan saat mengukur ulang. | FE | Selesai |
-| 12 | Di HP, menu yang dibuka selagi Beranda masih memuat tertutup sendiri begitu datanya datang. Harus dibuka lagi. Ditemukan saat menguji perbaikan. | FE | Belum |
-| 13 | Halaman untuk alamat yang salah masih berbahasa Inggris. | FE | Belum |
-| 14 | Ikon tab tidak ada, jadi console menampilkan satu error 404. | FE | Belum |
-| 15 | Nama untuk pembaca layar di nota gantung berbeda dari tulisan yang terlihat. | FE | Belum |
+| 12 | Di HP, menu yang dibuka selagi Beranda masih memuat tertutup sendiri begitu datanya datang. Harus dibuka lagi. Ditemukan saat menguji perbaikan. | FE | Selesai |
+| 13 | Halaman untuk alamat yang salah masih berbahasa Inggris. | FE | Selesai |
+| 14 | Ikon tab tidak ada, jadi console menampilkan satu error 404. | FE | Selesai |
+| 15 | Nama untuk pembaca layar di nota gantung berbeda dari tulisan yang terlihat. | FE | Selesai |
 
 Koreksi: laporan awal menyebut "Pak Dedi" di Catat berkontras 3,08:1. Itu salah ukur. Tulisannya sedang tergeser ke luar kertas, jadi yang terukur adalah latar di balik bagian yang tidak terlihat.
 
@@ -48,14 +48,39 @@ Koreksi: laporan awal menyebut "Pak Dedi" di Catat berkontras 3,08:1. Itu salah 
 - **Nomor 4.** Menu Agent menampilkan lagi tugas terakhir di tab itu, termasuk yang masih berjalan. Tombol "Instruksi baru" membuka formulir kosong. Alamat dengan `?instruksi=` tetap membuka formulir. Selama agent masih mengalir di tab itu, formulirnya menunggu dan memberi tautan ke kerjanya. Setelah reset, masuk ulang, atau tugas tidak ditemukan, yang tampil formulir kosong tanpa pesan error.
 - **Nomor 6.** Level ditulis bersama artinya, misalnya "Level 2. Pernah 3 kali telat, jadi surat tagihannya menunggu izinmu." Yang tidak pernah telat tertulis hijau: "Level 0. Belum pernah telat."
 - **Nomor 10 dan 11.** Di laptop, biru pada gradasinya bertahan lebih lama. "Hentikan" dan "Instruksi baru" menjadi tombol putih, dan keterangan simulasi memakai warna teks utama.
+- **Nomor 12.** Kepala Beranda dan menunya pindah ke `beranda/layout.tsx`, jadi tidak ikut diganti saat datanya datang.
+- **Nomor 13.** Alamat yang tidak dikenal menampilkan "Halaman ini tidak ada" di halaman buku, dengan tombol "Ke halaman awal". Statusnya tetap 404.
+- **Nomor 14.** Ikon tab ada di `app/icon.svg`: lambang turus putih di kotak biru.
+- **Nomor 15.** Nama nota diambil dari tulisannya sendiri, ditambah sapaan, misalnya "Pak Joko 500 rb Telat 5 kali". Akibatnya, yang dibacakan di nota adalah nominal pendek. Nominal lengkapnya ada di daftar di bawahnya.
 
-Bukti, dengan Supabase dan model tiruan:
+Bukti nomor 4, 6, 10, dan 11, dengan Supabase dan model tiruan:
 
 - Pada 360, 390, dan 1280 px, tiap instruksi hanya mengirim satu permintaan dan membuat satu tugas, walaupun layarnya dipindah berkali-kali, termasuk sebelum tugasnya sempat dibuat.
 - Reset setelah agent selesai, reset selagi agent bekerja, reset dari tempat lain, dan masuk ulang dicoba pada 390 dan 1280 px.
 - Level dicoba untuk 6 pelanggan pada 360, 390, dan 1280 px, tanpa geser samping.
 - Kontras 22 halaman diukur dari piksel pada 360, 390, 1024, 1280, dan 1440 px. Semua teksnya minimal 4,5:1. Cap LUNAS tidak ikut diukur, karena berupa gambar. Keadaan memuat, kosong, dan gagal tidak diukur satu per satu.
 - `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
+
+Bukti nomor 12 sampai 15, diuji 2026-12-31 pada 390 dan 1280 px dengan Supabase tiruan. Uji yang sama dijalankan dulu pada kode lama:
+
+- Nomor 12: database dibuat lambat 1,5 detik. Pada 390 px, menu di kode lama hilang saat datanya datang. Sekarang tetap terbuka, baik Beranda dibuka lewat menu maupun langsung. Pada 1280 px masalahnya memang tidak ada, dan tetap begitu.
+- Nomor 13: `/alamat-salah`, `/pelanggann/x`, `/tagihan`, dan `/gaya` membalas 404 dengan halaman baru. Tombolnya menuju Beranda kalau sudah login, dan Masuk kalau belum. Halaman khusus untuk pelanggan dan nota yang tidak ada tidak berubah.
+- Nomor 14: ikon terpasang di Masuk, Beranda, Tagihan, dan halaman alamat salah, dan filenya membalas 200. Error 404 di console tidak muncul lagi.
+- Nomor 15: pemeriksaan axe untuk nama yang berbeda dari tulisan menemukan 4 nota di kode lama, sekarang 0. Belum dicoba dengan pembaca layar sungguhan.
+- Reset, gagal memuat lalu "Coba lagi", dan 29 nota di tali juga dicoba pada 360, 390, dan 1280 px, tanpa geser samping.
+- `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
+
+## Uang masuk 30 hari di Beranda
+
+"Sudah masuk bulan ini" kosong setiap awal bulan, jadi diganti "Sudah masuk 30 hari ini": hari ini dan 29 hari sebelumnya menurut WIB. Yang tampil 5 pembayaran terbaru, sisanya lewat "Lihat N lainnya", dan totalnya menghitung semuanya.
+
+Diuji 2026-12-31 dengan Supabase tiruan dan jam server yang dipalsukan ke 31 Desember 23.30, 1 Januari 00.30, dan 6 Januari 00.30 WIB, pada 390 dan 1280 px:
+
+- Data demo yang baru direset menampilkan 4 pembayaran, total Rp193.000, di ketiga tanggal.
+- Dengan 14 pembayaran, 12 di antaranya di dalam rentang: tampil 5 baris, tombolnya membuka 12, dan totalnya selalu dari 12.
+- Pembayaran 29 hari lalu pukul 00.00 WIB ikut dihitung, sedangkan 30 hari lalu pukul 23.59 tidak.
+- Tanpa pembayaran di rentang itu, yang tampil "Belum ada pembayaran 30 hari ini."
+- Saat tidak ada yang masih utang, daftarnya memakai kartu putih, karena tulisannya sulit dibaca di atas gradasi biru.
 
 ## Syarat selesai PRD
 

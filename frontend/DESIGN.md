@@ -143,6 +143,7 @@ Gambar dibuat sebelum API selesai. Yang berikut ini **mengikuti aplikasi, bukan 
 7. **Tombol balas di Pembeli tidak dibuat.** Tampilkan pesan dan nota yang membuka link tagihan.
 8. **Level 3** butuh isian tambahan: `turunkan_batas` meminta batas baru, sedangkan `ikhlaskan` dan `minta_bayar_sebagian` meminta kasbon yang mana dari `kasbon_belum_lunas`. Isian muncul tepat di bawah pilihannya.
 9. **Kerja agent** di gambar terdiri dari 5 baris. Di aplikasi, panggilan tool dikelompokkan, lihat di bawah.
+10. **"Sudah masuk bulan ini" di Beranda** menjadi "Sudah masuk 30 hari ini": hari ini dan 29 hari sebelumnya menurut WIB. Yang tampil 5 pembayaran terbaru, sisanya dibuka lewat "Lihat N lainnya". Totalnya selalu menghitung semua pembayaran di rentang itu. Kosong: "Belum ada pembayaran 30 hari ini." Kalau tidak ada yang masih utang, bagian ini memakai kartu putih supaya tetap terbaca di atas gradasi.
 
 ### Layar Agent
 

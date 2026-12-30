@@ -64,3 +64,4 @@
 | 2026-12-30 | Reset data demo ikut menghentikan agent yang masih berjalan di tab itu. | Tugas dan pelanggannya sudah dihapus. |
 | 2026-12-30 | Halaman pelanggan menulis level beserta artinya, termasuk "Level 0" berwarna hijau. | Diminta PRD. Yang tidak pernah telat tidak boleh terkesan bermasalah. |
 | 2026-12-30 | Laptop memakai gradasi sendiri, `--gradasi-laptop`, yang birunya bertahan lebih lama. | Menu samping turun sampai bagian yang terlalu terang untuk teks putih. |
+| 2026-12-31 | Di Beranda, "Sudah masuk bulan ini" diganti "Sudah masuk 30 hari ini", yaitu hari ini dan 29 hari sebelumnya menurut WIB. Yang tampil 5 pembayaran terbaru, tetapi totalnya menghitung semuanya. | Hitungan per bulan kosong setiap awal bulan, termasuk pada data demo yang baru direset. |

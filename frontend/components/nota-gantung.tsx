@@ -1,7 +1,7 @@
 import { CapLunas } from "@/components/cap-lunas";
 import { Turus, type WarnaTurus } from "@/components/turus";
 import { Wajah } from "@/components/wajah";
-import { formatRupiah, formatRupiahPendek } from "@/lib/format";
+import { formatRupiahPendek } from "@/lib/format";
 import { pisahSapaan } from "@/lib/nama";
 import { cn } from "@/lib/utils";
 
@@ -90,6 +90,7 @@ export function NotaGantung({
 }: PropsNota) {
   const gaya = UKURAN[ukuran];
   const kecil = ukuran === "kecil";
+  const { sapaan, panggilan } = pisahSapaan(nama);
 
   const isi = (
     <>
@@ -113,8 +114,15 @@ export function NotaGantung({
           style={{ minHeight: panjang }}
         >
           <span className="block w-full">
-            <span className={cn("block truncate", gaya.nama)}>
-              {kecil ? pisahSapaan(nama).panggilan : nama}
+            <span className={cn("relative block truncate", gaya.nama)}>
+              {kecil ? (
+                <>
+                  {sapaan && <span className="sr-only">{sapaan} </span>}
+                  {panggilan}
+                </>
+              ) : (
+                nama
+              )}
             </span>
             {!kecil && keterangan && (
               <span
@@ -174,12 +182,11 @@ export function NotaGantung({
     );
   }
 
-  const telat = jumlahTelat > 0 ? `, telat ${jumlahTelat} kali` : "";
+  // Tanpa aria-label, supaya yang dibacakan sama dengan yang tertulis di nota.
   return (
     <button
       type="button"
       aria-pressed={terpilih}
-      aria-label={`${nama}, ${lunas ? "lunas" : formatRupiah(sisa)}${telat}`}
       onClick={(e) => {
         if (berayun) {
           // Animasi CSS baru berulang setelah dilepas dan dihitung ulang.

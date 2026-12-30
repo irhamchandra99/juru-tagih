@@ -52,22 +52,24 @@ export function formatNomorWa(nomor: string) {
   return lokal.replace(/^(\d{4})(\d{4})(\d+)$/, "$1-$2-$3");
 }
 
-const bulanTahun = new Intl.DateTimeFormat("en-US", {
-  timeZone: ZONA,
-  month: "numeric",
-  year: "numeric",
-});
-
-/** Apakah kedua waktu ada di bulan dan tahun yang sama menurut WIB. */
-export function bulanSama(a: string | Date, b: string | Date) {
-  return bulanTahun.format(new Date(a)) === bulanTahun.format(new Date(b));
-}
-
 const tanggalIso = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA });
 
 /** Hari ini menurut WIB sebagai "YYYY-MM-DD", bentuk tanggal di API. */
 export function tanggalHariIni() {
   return tanggalIso.format(new Date());
+}
+
+/**
+ * Apakah waktunya ada di `jumlahHari` hari terakhir menurut kalender WIB.
+ * Hari ini ikut dihitung, jadi 30 berarti hari ini dan 29 hari sebelumnya.
+ */
+export function dalamHariTerakhir(
+  waktu: string | Date,
+  jumlahHari: number,
+  sekarang = new Date(),
+) {
+  const hariKe = (t: Date) => Date.parse(tanggalIso.format(t)) / 86_400_000;
+  return hariKe(sekarang) - hariKe(new Date(waktu)) < jumlahHari;
 }
 
 const jam = new Intl.DateTimeFormat("id-ID", {
