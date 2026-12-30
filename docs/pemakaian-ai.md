@@ -20,3 +20,4 @@
 | 2026-12-30 | Claude Code (Claude Opus 5.6) | Menulis halaman Tagihan, lunas, dan Pembeli, lalu mengujinya di browser dengan Supabase tiruan dan nota asli dari data demo | FE, `docs/` | |
 | 2026-12-30 | Claude Code (Claude Opus 5.6) | Menulis tampilan laptop, panel izin di layar Agent, dan gerak, lalu mengujinya di browser pada lima lebar dengan jawaban API tiruan | FE, `docs/` | |
 | 2026-12-30 | Claude Code (Claude Opus 5.6) | Menulis bagian "Detail teknis" di layar Agent, lalu mengujinya di browser pada tiga lebar dengan Supabase dan model tiruan lokal | FE, `docs/` | |
+| 2026-12-30 | Claude Code (Claude Opus 5.6) | Menguji Langkah 9, lalu memperbaiki jejak kerja agent, level di halaman pelanggan, dan kontras teks, dengan Supabase dan model tiruan lokal. Menulis `docs/laporan/uji-langkah-9.md` | FE, `docs/` | |

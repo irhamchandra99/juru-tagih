@@ -8,8 +8,11 @@ export function alamatCatat(pelangganId: string) {
   return `/catat?${new URLSearchParams({ pelanggan_id: pelangganId })}`;
 }
 
-/** /agent dengan instruksi yang sudah terisi. Agent belum boleh berjalan. */
-export function alamatAgent(instruksi: string) {
+/**
+ * /agent dengan formulirnya, dan instruksi kalau diisi. Agent belum boleh
+ * berjalan. Tanpa `?instruksi=`, /agent menampilkan kerja terakhir di tab itu.
+ */
+export function alamatAgent(instruksi = "") {
   return `/agent?${new URLSearchParams({ instruksi })}`;
 }
 

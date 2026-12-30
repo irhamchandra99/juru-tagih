@@ -3,7 +3,7 @@ import type { KasbonPelanggan, PesanTerkirim } from "@juru-tagih/shared";
 import { GambarRiwayat, gambarBarang } from "@/components/gambar-riwayat";
 import { GambarWarung } from "@/components/gambar-warung";
 import { TautanTombol } from "@/components/tombol";
-import { alamatNota } from "@/lib/alamat";
+import { alamatAgent, alamatNota } from "@/lib/alamat";
 import { formatJam, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +55,7 @@ export function LayarHp({ orang, pesan, kasbon }: Props) {
           <p className="text-base wrap-anywhere">
             Belum ada pesan untuk {orang.nama}.
           </p>
-          <TautanTombol href="/agent" ukuran="sedang">
+          <TautanTombol href={alamatAgent()} ukuran="sedang">
             Suruh agent nagih
           </TautanTombol>
         </div>

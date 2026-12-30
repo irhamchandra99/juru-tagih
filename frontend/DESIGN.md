@@ -44,7 +44,7 @@ Gradasi latar atas, setinggi sekitar 500 sampai 690 px dari tepi atas layar:
   linear-gradient(180deg, #0F4BD8 0%, #1553DE 28%, #2467E7 45%, #5E9CF1 60%, #9CC7F8 75%, #CFE4FC 90%, #EFF4FC 100%);
 ```
 
-Layar Masuk memakai gradasi yang bertahan biru lebih lama, lihat `docs/desain/masuk.html`. Teks putih hanya boleh di bagian biru pekat, yaitu 45% teratas gradasi. Di bawah itu pakai `--tinta`.
+Layar Masuk memakai gradasi yang bertahan biru lebih lama, lihat `docs/desain/masuk.html`. Teks putih hanya boleh di bagian biru pekat, yaitu 45% teratas gradasi. Di bawah itu pakai `--tinta`. Mulai 1024 px dipakai `--gradasi-laptop`, yang birunya bertahan sampai 52%, karena menu samping turun lebih jauh.
 
 Hanya ada tema terang. Hapus blok `.dark` bawaan shadcn.
 
@@ -156,6 +156,7 @@ Nama tool tidak ditampilkan di daftar langkah. Urutan tool dan hasil singkatnya 
 | `hitungCicilan` | Hitung cicilan | Nama |
 | `simpanDraf` | Siapkan yang perlu izinmu | Nama |
 
+- Menu Agent menampilkan lagi tugas terakhir di tab itu. Formulirnya dibuka lewat "Instruksi baru" atau alamat dengan `?instruksi=`, dan tidak pernah menjalankan agent sendiri.
 - Turus kemajuan bertambah satu setiap kelompok selesai. Garis miringnya baru muncul saat event `selesai`, walaupun kelompoknya kurang dari lima.
 - Agent bisa butuh sampai 55 detik. Tampilkan teks `rencana` begitu datang, tandai baris yang sedang dikerjakan, dan jangan menampilkan persentase palsu.
 - Gagal: pertahankan langkah yang sudah selesai, tampilkan `pesan` dari server, dan tombol "Coba lagi".

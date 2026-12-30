@@ -7,6 +7,7 @@ import { useState, useTransition, type ReactElement } from "react";
 import { IsiLembar } from "@/components/isi-lembar";
 import { useDraf } from "@/components/penyedia-draf";
 import { Tombol } from "@/components/tombol";
+import { lupakanTugas } from "@/lib/aliran-agent";
 import { GalatApi, panggilApi, pesanGalat } from "@/lib/api";
 
 type Tahap = "menu" | "konfirmasi";
@@ -44,6 +45,7 @@ export function LembarMenu({ pembuka, awal = "menu" }: Props) {
     setGalat(null);
     try {
       await panggilApi("/api/demo/reset", { method: "POST" });
+      lupakanTugas();
       void muatUlang();
       // Lembar baru tertutup setelah data barunya siap. Semua id lama sudah
       // tidak berlaku, jadi halaman lain kembali ke Beranda.

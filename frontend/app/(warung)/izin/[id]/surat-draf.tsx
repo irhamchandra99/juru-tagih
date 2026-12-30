@@ -158,7 +158,7 @@ export function SuratDraf({
             </Suspense>
           </div>
 
-          <p className="mt-5 text-center text-sm text-tinta-redup">
+          <p className="mt-5 text-center text-sm">
             Pengiriman ini simulasi.
           </p>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { skemaInputAgent } from "@juru-tagih/shared";
+import Link from "next/link";
 import { useId, useState } from "react";
 
 import { HalamanBuku } from "@/components/halaman-buku";
@@ -12,9 +13,12 @@ const SARAN = "Tagih semua kasbon yang telat";
 /** Halaman awal. Agent baru berjalan setelah tombolnya ditekan. */
 export function FormulirInstruksi({
   awal,
+  sibuk,
   onJalankan,
 }: {
   awal: string;
+  /** Agent dari tab ini masih bekerja, jadi yang baru harus menunggu. */
+  sibuk: boolean;
   onJalankan: (instruksi: string) => void;
 }) {
   const [instruksi, setInstruksi] = useState(awal);
@@ -33,7 +37,7 @@ export function FormulirInstruksi({
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          if (!kosong && !galat) onJalankan(instruksi.trim());
+          if (!sibuk && !kosong && !galat) onJalankan(instruksi.trim());
         }}
         className="mt-5 mr-[22px] ml-6"
       >
@@ -67,16 +71,29 @@ export function FormulirInstruksi({
             Yang baru sekali telat langsung diingatkan (simulasi) pada jam
             08.00–20.00. Yang lain menunggu izinmu dulu.
           </p>
+          {sibuk && (
+            <p className="mt-4 text-sm">
+              Agent masih mengerjakan instruksi sebelumnya.{" "}
+              <Link
+                href="/agent"
+                className="-my-3 inline-block py-3 font-semibold text-biru underline underline-offset-2"
+              >
+                Lihat kerjanya
+              </Link>
+            </p>
+          )}
           <Tombol
             type="submit"
-            disabled={kosong || galat !== undefined}
+            disabled={sibuk || kosong || galat !== undefined}
             className="mt-4 w-full"
           >
-            {kosong
-              ? "Tulis instruksinya dulu"
-              : galat
-                ? "Periksa instruksinya"
-                : "Suruh agent"}
+            {sibuk
+              ? "Tunggu agent selesai"
+              : kosong
+                ? "Tulis instruksinya dulu"
+                : galat
+                  ? "Periksa instruksinya"
+                  : "Suruh agent"}
           </Tombol>
         </HalamanBuku>
       </form>

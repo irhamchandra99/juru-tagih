@@ -104,12 +104,13 @@ Diuji 2026-12-26 secara lokal terhadap build production (`next start`) dan proje
 - `/beranda` dengan data asli: total kasbon, total telat, baris wajah, halaman buku per orang, dan uang masuk bulan ini. Keadaan memuat, kosong, dan gagal sudah ada.
 - Reset data demo dengan konfirmasi, dari tombol menu di HP dan dari menu samping di laptop.
 - `/pelanggan`: nota di tali urut dari utang terbesar, daftar semua pelanggan, sorotan baris, dan pencarian nama di browser.
-- `/pelanggan/[id]`: identitas, sisa utang, kemajuan bayar dari kasbon yang belum lunas, riwayat gabungan, serta tombol Catat dan Tagih. Id yang salah atau sudah direset mendapat halaman "Pelanggan ini tidak ada".
+- `/pelanggan/[id]`: identitas, level beserta artinya, sisa utang, kemajuan bayar dari kasbon yang belum lunas, riwayat gabungan, serta tombol Catat dan Tagih. Id yang salah atau sudah direset mendapat halaman "Pelanggan ini tidak ada".
 - `/catat`: nama dengan saran pelanggan yang cocok (empat wajah per tampilan, dengan titik penanda kalau lebih), pelanggan baru langsung dari formulir, barang dengan tombol cepat, nominal, janji bayar, dan sisa batas yang dihitung langsung. Membaca `pelanggan_id` dari alamat. Setelah tersimpan, halaman membalik dan menampilkan total utang terbaru.
 - `/pelanggan/baru`: nama dengan wajah yang mengikutinya, nomor WA, dan batas kasbon.
 - Kalau jawaban server putus, percobaan berikutnya memeriksa dulu apakah pelanggan atau kasbonnya sudah tersimpan, supaya tidak tercatat dua kali.
 - `/agent`: isian instruksi dengan saran, rencana dan baris kerja selama agent berjalan, turus kemajuan, lalu hasil per orang. Id tugas disimpan di alamat, jadi log yang sama tampil setelah dimuat ulang. Tugas yang masih berjalan diperiksa ulang tiap 3 detik, paling lama 90 detik.
 - "Detail teknis" di kertas Kerja agent: urutan nama tool dan hasil singkatnya, awalnya tertutup, dan tetap ada setelah dimuat ulang.
+- Menu Agent menampilkan lagi tugas terakhir di tab itu, termasuk yang masih berjalan, dengan tombol "Instruksi baru" (`lib/aliran-agent.ts`).
 - `lib/agent.ts` (pembaca stream) dan `lib/kerja-agent.ts` (event atau log menjadi baris kerja, dipakai untuk stream dan hasil GET).
 - Pengingat yang ditahan karena di luar jam kirim tampil sebagai "Menunggu izin, di luar jam kirim", bukan gagal.
 - `/izin`: daftar draf yang menunggu, level tertinggi di atas, dengan keadaan memuat, kosong, dan gagal.
@@ -226,6 +227,8 @@ Laptop dan gerak diuji 2026-12-30 di Chrome headless terhadap `next start`, deng
 - Token, nomor WA, dan id yang sengaja diselipkan ke hasil tool tidak tampil. Dicoba juga dengan tool yang gagal, ditahan karena jam, dan belum selesai.
 - Belum diuji dengan AI sungguhan.
 - `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
+
+Hasil uji penuh dan daftar masalahnya ada di `docs/laporan/uji-langkah-9.md`.
 
 ### Langkah berikutnya
 

@@ -7,16 +7,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { KertasMemuat, KertasPesan } from "@/components/keadaan";
 import { useDraf } from "@/components/penyedia-draf";
 import { Tombol } from "@/components/tombol";
-import { jalankanAgent } from "@/lib/agent";
+import {
+  hentikanAliran,
+  ingatTugas,
+  lepasAliran,
+  lupakanTugas,
+  mulaiAliran,
+  useAliran,
+  useTugasTerakhir,
+} from "@/lib/aliran-agent";
 import { GalatApi, panggilApi, pesanGalat } from "@/lib/api";
 import { formatJam } from "@/lib/format";
 import type { InfoPerOrang } from "@/lib/izin";
-import {
-  kerjaBaru,
-  kerjaDariDetail,
-  terapkanEvent,
-  type KerjaAgent,
-} from "@/lib/kerja-agent";
+import { kerjaDariDetail, type KerjaAgent } from "@/lib/kerja-agent";
 import { useLaptop } from "@/lib/layar";
 
 import { FormulirInstruksi } from "./formulir-instruksi";
@@ -43,11 +46,8 @@ function jeda(ms: number, signal: AbortSignal) {
   });
 }
 
-type Kendala = {
-  pesan: string;
-  /** `hilang`: tugasnya tidak ada, misalnya setelah reset data demo. */
-  jenis: "periksa" | "hilang";
-};
+/** Keadaan akhir tugasnya belum diketahui, berbeda dari agent yang gagal. */
+type Kendala = { id: string; pesan: string };
 
 /** Kerja agent, dan di laptop juga draf pertama yang menunggu izin. */
 export function RuangAgent({ info }: { info: Promise<InfoPerOrang> }) {
@@ -74,21 +74,53 @@ export function RuangAgent({ info }: { info: Promise<InfoPerOrang> }) {
 function RuangKerja({ putusan }: { putusan: DrafAksi[] }) {
   const router = useRouter();
   const alamat = useSearchParams();
-  const idAlamat = alamat.get("tugas");
   const { muatUlang: muatUlangDraf } = useDraf();
+  const aliran = useAliran();
+  const tugasTerakhir = useTugasTerakhir();
 
-  const [kerja, setKerja] = useState<KerjaAgent | null>(null);
-  // Keadaan akhir tugasnya belum diketahui, berbeda dari agent yang gagal.
+  const [termuat, setTermuat] = useState<KerjaAgent | null>(null);
   const [kendala, setKendala] = useState<Kendala | null>(null);
-  // Setelah dimuat ulang, kerja yang masih berjalan tidak bisa dihentikan dari sini.
-  const [mengalir, setMengalir] = useState(false);
+  // Alamat yang sudah ditinggalkan. Next memperbaruinya sedikit terlambat.
+  const [ditinggalkan, setDitinggalkan] = useState<string | null>(null);
 
-  // Tugas yang sedang ditampilkan, supaya alamat yang ditulis sendiri tidak
-  // memicu pemuatan ulang.
-  const idTampil = useRef<string | null>(null);
-  const aliran = useRef<AbortController | null>(null);
+  const teksAlamat = alamat.toString();
+  const berlaku = teksAlamat !== ditinggalkan;
+  const idAlamat = berlaku ? alamat.get("tugas") : null;
+  const instruksiAwal = berlaku ? alamat.get("instruksi") : null;
+
+  // Alamat dengan instruksi selalu membuka formulir. Selain itu, tanpa id di
+  // alamat berarti kembali ke kerja terakhir di tab ini.
+  const mintaFormulir = !idAlamat && instruksiAwal !== null;
+  const idAliran = aliran?.kerja.tugasId ?? null;
+  const tampilAliran =
+    aliran !== null && !mintaFormulir && (!idAlamat || idAlamat === idAliran);
+  const idTugas = mintaFormulir
+    ? null
+    : tampilAliran
+      ? idAliran
+      : (idAlamat ?? tugasTerakhir);
+  const kerja = tampilAliran
+    ? aliran.kerja
+    : idTugas !== null && termuat?.tugasId === idTugas
+      ? termuat
+      : null;
+  const mengalir = tampilAliran && aliran.mengalir;
+  const pesanKendala =
+    kendala !== null && kendala.id === idTugas ? kendala.pesan : null;
+  // Stream yang tuntas sudah membawa hasilnya, jadi tidak perlu ditanyakan.
+  const idDiperiksa =
+    tampilAliran && (aliran.mengalir || aliran.kerja.status !== "berjalan")
+      ? null
+      : idTugas;
+
   const pemeriksaan = useRef<AbortController | null>(null);
-  const terpasang = useRef(false);
+
+  const keFormulir = useCallback(() => {
+    lupakanTugas();
+    setKendala(null);
+    setDitinggalkan(window.location.search.slice(1));
+    window.history.replaceState(null, "", "/agent");
+  }, []);
 
   /** Mengambil tugas dari server, lalu memeriksanya ulang selama masih berjalan. */
   const periksa = useCallback(
@@ -97,19 +129,21 @@ function RuangKerja({ putusan }: { putusan: DrafAksi[] }) {
       const kendali = new AbortController();
       const { signal } = kendali;
       pemeriksaan.current = kendali;
-      setKendala(null);
 
       const batas = Date.now() + BATAS_PERIKSA_MS;
       let pernahDapat = false;
       while (!signal.aborted) {
         let pesan = "Agent belum memberi kabar.";
         try {
-          const tugas = await panggilApi(`/api/agent/${id}`, {
+          const tugas = await panggilApi(`/api/agent/${encodeURIComponent(id)}`, {
             skema: skemaDetailTugasAgent,
             signal,
           });
           if (signal.aborted) return;
-          setKerja(kerjaDariDetail(tugas));
+          setKendala(null);
+          setTermuat(kerjaDariDetail(tugas));
+          ingatTugas(tugas.id);
+          lepasAliran();
           if (tugas.status !== "berjalan") {
             // Draf bisa bertambah selama halaman ini tidak mendengarkan.
             if (pernahDapat) void muatUlangDraf();
@@ -120,142 +154,75 @@ function RuangKerja({ putusan }: { putusan: DrafAksi[] }) {
           if (signal.aborted) return;
           const kode = error instanceof GalatApi ? error.kode : null;
           if (kode === "belum_masuk") {
+            lupakanTugas();
             router.replace("/");
             return;
           }
+          // Misalnya data demonya direset dari tab lain.
+          if (kode === "tidak_ditemukan") {
+            keFormulir();
+            return;
+          }
           pesan = pesanGalat(error);
-          if (kode === "tidak_ditemukan" || !pernahDapat) {
-            setKendala({
-              pesan,
-              jenis: kode === "tidak_ditemukan" ? "hilang" : "periksa",
-            });
+          if (!pernahDapat) {
+            setKendala({ id, pesan });
             return;
           }
         }
         if (Date.now() + JEDA_PERIKSA_MS > batas) {
-          setKendala({ pesan, jenis: "periksa" });
+          setKendala({ id, pesan });
           return;
         }
         await jeda(JEDA_PERIKSA_MS, signal);
       }
     },
-    [muatUlangDraf, router],
+    [keFormulir, muatUlangDraf, router],
   );
 
   useEffect(() => {
-    terpasang.current = true;
-    return () => {
-      terpasang.current = false;
-      // Agent sengaja tidak dihentikan saat pindah halaman. Memutus alirannya
-      // membuat server membatalkan kerjanya.
-      pemeriksaan.current?.abort();
-      idTampil.current = null;
-    };
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- state baru diisi setelah server menjawab
+    if (idDiperiksa) void periksa(idDiperiksa);
+    // Yang berhenti hanya pemeriksaannya. Agent tetap bekerja di server.
+    return () => pemeriksaan.current?.abort();
+  }, [idDiperiksa, periksa]);
 
+  // Hasil stream yang sudah berakhir bisa basi begitu layarnya ditinggalkan.
+  useEffect(() => lepasAliran, []);
+
+  // Alamatnya memuat id, supaya kerja yang sama tampil setelah dimuat ulang.
   useEffect(() => {
-    if (idAlamat === idTampil.current) return;
-    if (idAlamat) {
-      idTampil.current = idAlamat;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- memuat tugas dari alamat, sumbernya di luar React
-      setKerja(null);
-      void periksa(idAlamat);
-    } else if (aliran.current && idTampil.current) {
-      // Menu Agent ditekan selagi agent bekerja. Kerjanya tetap ditampilkan.
-      window.history.replaceState(null, "", alamatTugas(idTampil.current));
-    } else {
-      pemeriksaan.current?.abort();
-      idTampil.current = null;
-      setKerja(null);
-      setKendala(null);
+    if (idTugas && idTugas !== idAlamat) {
+      window.history.replaceState(null, "", alamatTugas(idTugas));
     }
-  }, [idAlamat, periksa]);
+  }, [idTugas, idAlamat]);
 
   async function jalankan(instruksi: string) {
-    if (aliran.current) return;
-    const kendali = new AbortController();
-    aliran.current = kendali;
-    setMengalir(true);
-    pemeriksaan.current?.abort();
+    setDitinggalkan(teksAlamat);
     setKendala(null);
-
-    let kini = kerjaBaru(instruksi);
-    setKerja(kini);
+    window.history.replaceState(null, "", "/agent");
     window.scrollTo({ top: 0 });
 
-    let tuntas = true;
-    try {
-      tuntas = await jalankanAgent(
-        instruksi,
-        (event) => {
-          kini = terapkanEvent(kini, event);
-          setKerja(kini);
-          if (event.event === "tugas_dibuat" && terpasang.current) {
-            idTampil.current = event.data.tugas_id;
-            window.history.replaceState(
-              null,
-              "",
-              alamatTugas(event.data.tugas_id),
-            );
-          }
-        },
-        kendali.signal,
-      );
-    } catch (error) {
-      const galat =
-        error instanceof GalatApi
-          ? { kode: error.kode, pesan: error.pesan }
-          : { kode: "gagal_server" as const, pesan: pesanGalat(error) };
-      if (galat.kode === "belum_masuk") {
-        if (terpasang.current) router.replace("/");
-        return;
-      }
-      setKerja({ ...kini, status: "gagal", galat });
-    } finally {
-      aliran.current = null;
-      setMengalir(false);
+    const hasil = await mulaiAliran(instruksi);
+    if (hasil === "ditolak") return;
+    if (hasil === "belum_masuk") {
+      if (window.location.pathname === "/agent") router.replace("/");
+      return;
     }
-
     void muatUlangDraf();
-    if (tuntas || !terpasang.current) return;
-    if (kini.tugasId) {
-      await periksa(kini.tugasId);
-    } else {
-      setKerja({
-        ...kini,
-        status: "gagal",
-        galat: {
-          kode: "ai_gagal",
-          pesan: "Sambungan terputus sebelum agent mulai bekerja.",
-        },
-      });
-    }
-  }
-
-  function mulaiBaru() {
-    // Tugas yang gagal sebelum dibuat tidak punya alamat sendiri.
-    setKerja(null);
-    setKendala(null);
-    idTampil.current = null;
-    window.history.replaceState(null, "", "/agent");
   }
 
   if (!kerja) {
-    if (kendala) {
-      return (
+    if (idTugas) {
+      return pesanKendala ? (
         <div className="pt-20">
-          <KertasPesan gagal judul="Kerja agent tidak bisa dibuka" isi={kendala.pesan}>
-            {kendala.jenis === "periksa" && idAlamat ? (
-              <Tombol onClick={() => void periksa(idAlamat)}>Coba lagi</Tombol>
-            ) : (
-              <Tombol onClick={mulaiBaru}>Suruh agent lagi</Tombol>
-            )}
+          <KertasPesan gagal judul="Kerja agent tidak bisa dibuka" isi={pesanKendala}>
+            <Tombol onClick={() => void periksa(idTugas)}>Coba lagi</Tombol>
+            <Tombol ragam="putih" onClick={keFormulir}>
+              Instruksi baru
+            </Tombol>
           </KertasPesan>
         </div>
-      );
-    }
-    if (idAlamat) {
-      return (
+      ) : (
         <div className="pt-28">
           <KertasMemuat baris={8} />
         </div>
@@ -263,7 +230,8 @@ function RuangKerja({ putusan }: { putusan: DrafAksi[] }) {
     }
     return (
       <FormulirInstruksi
-        awal={alamat.get("instruksi") ?? ""}
+        awal={instruksiAwal ?? ""}
+        sibuk={aliran?.mengalir ?? false}
         onJalankan={(instruksi) => void jalankan(instruksi)}
       />
     );
@@ -278,25 +246,36 @@ function RuangKerja({ putusan }: { putusan: DrafAksi[] }) {
           {kerja.dibuatPada && `, ${formatJam(kerja.dibuatPada)}`}
         </p>
         {mengalir && (
-          <button
-            type="button"
-            onClick={() => aliran.current?.abort()}
-            className="h-11 shrink-0 cursor-pointer rounded-full bg-white/18 px-4 font-semibold transition duration-120 active:scale-97 hover:bg-white/25 focus-visible:outline-white"
+          <Tombol
+            ragam="putih"
+            ukuran="sedang"
+            onClick={hentikanAliran}
+            className="shrink-0 focus-visible:outline-white"
           >
             Hentikan
-          </button>
+          </Tombol>
+        )}
+        {(!berjalan || pesanKendala) && (
+          <Tombol
+            ragam="putih"
+            ukuran="sedang"
+            onClick={keFormulir}
+            className="shrink-0 focus-visible:outline-white"
+          >
+            Instruksi baru
+          </Tombol>
         )}
       </div>
       <h1 className="mt-0.5 line-clamp-4 px-4 text-[29px] leading-[1.15] font-semibold tracking-[-0.03em] text-balance wrap-anywhere text-white">
         {kerja.instruksi}
       </h1>
 
-      <KertasKerja kerja={kerja} tanpaKabar={kendala !== null} />
+      <KertasKerja kerja={kerja} tanpaKabar={pesanKendala !== null} />
 
-      {kendala ? (
+      {pesanKendala ? (
         <KartuGagal
           judul="Belum tahu hasilnya"
-          pesan={`${kendala.pesan} Kerjanya mungkin sudah selesai, jadi periksa dulu sebelum menyuruh lagi.`}
+          pesan={`${pesanKendala} Kerjanya mungkin sudah selesai, jadi periksa dulu sebelum menyuruh lagi.`}
           tombol="Periksa lagi"
           onTekan={() => {
             if (kerja.tugasId) void periksa(kerja.tugasId);

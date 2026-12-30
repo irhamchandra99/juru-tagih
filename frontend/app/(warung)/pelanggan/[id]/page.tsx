@@ -13,6 +13,7 @@ import { susunOrangUtang } from "@/lib/beranda";
 import { formatNomorWa, formatRupiah, formatTanggal } from "@/lib/format";
 import {
   hitungKemajuan,
+  jelaskanLevel,
   susunRiwayat,
   type BarisRiwayat,
 } from "@/lib/pelanggan";
@@ -106,6 +107,21 @@ export default async function HalamanPelanggan({
               )}
             </div>
           )}
+
+          <p className="mt-3 text-sm">
+            <span
+              className={cn(
+                "font-semibold",
+                pelanggan.level === 0 && "text-hijau",
+                (pelanggan.level === 1 || pelanggan.level === 2) &&
+                  "text-amber",
+                pelanggan.level === 3 && "text-merah",
+              )}
+            >
+              Level {pelanggan.level}.
+            </span>{" "}
+            {jelaskanLevel(pelanggan.level, jumlahTelat)}
+          </p>
 
           <div className="mt-3.5 flex flex-wrap items-end justify-between gap-x-1">
             <div>

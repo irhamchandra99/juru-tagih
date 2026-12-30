@@ -8,6 +8,7 @@ import { HalamanBuku } from "@/components/halaman-buku";
 import { useDraf } from "@/components/penyedia-draf";
 import { TautanTombol, Tombol } from "@/components/tombol";
 import { Turus } from "@/components/turus";
+import { alamatAgent } from "@/lib/alamat";
 import type { OrangUtang } from "@/lib/beranda";
 import { drafMilik } from "@/lib/draf";
 import { formatRupiah, formatTanggal } from "@/lib/format";
@@ -176,7 +177,7 @@ function Tindakan({ orang, telat }: { orang: OrangUtang; telat: boolean }) {
           Memeriksa surat…
         </Tombol>
       ) : (
-        <TautanTombol href="/agent" className={KELAS_TOMBOL}>
+        <TautanTombol href={alamatAgent()} className={KELAS_TOMBOL}>
           Suruh agent nagih
         </TautanTombol>
       )}

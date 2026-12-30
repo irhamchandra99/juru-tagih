@@ -111,6 +111,19 @@
       #cfe4fc 90%,
       #eff4fc 100%
     );
+  /* Birunya bertahan lebih lama, karena menu samping turun sampai 420px */
+  --gradasi-laptop:
+    var(--kilau),
+    linear-gradient(
+      180deg,
+      #0f4bd8 0%,
+      #1553de 34%,
+      #2163e4 52%,
+      #5e9cf1 62%,
+      #9cc7f8 75%,
+      #cfe4fc 90%,
+      #eff4fc 100%
+    );
   --gradasi-masuk:
     var(--kilau),
     linear-gradient(

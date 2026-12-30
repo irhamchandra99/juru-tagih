@@ -89,3 +89,17 @@ export function hitungKemajuan(riwayat: RiwayatPelanggan) {
   const sisa = terbuka.reduce((jumlah, k) => jumlah + k.sisa, 0);
   return { total, dibayar: total - sisa };
 }
+
+/** Arti level untuk pemilik. Level dan jumlah telatnya dihitung database. */
+export function jelaskanLevel(level: Level, jumlahTelat: number) {
+  switch (level) {
+    case 0:
+      return "Belum pernah telat.";
+    case 1:
+      return "Pernah sekali telat, cukup diingatkan.";
+    case 2:
+      return `Pernah ${jumlahTelat} kali telat, jadi surat tagihannya menunggu izinmu.`;
+    case 3:
+      return `Sudah ${jumlahTelat} kali telat, jadi kamu yang menentukan tindakannya.`;
+  }
+}

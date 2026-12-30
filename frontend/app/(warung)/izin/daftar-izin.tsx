@@ -8,6 +8,7 @@ import { KertasMemuat, KertasPesan } from "@/components/keadaan";
 import { useDraf } from "@/components/penyedia-draf";
 import { TautanTombol } from "@/components/tombol";
 import { Wajah } from "@/components/wajah";
+import { alamatAgent } from "@/lib/alamat";
 import { keteranganDraf, urutkanDraf } from "@/lib/draf";
 import { formatRupiah } from "@/lib/format";
 import { totalSisa } from "@/lib/izin";
@@ -38,7 +39,7 @@ export function DaftarIzin() {
             </ul>
           ) : (
             <KertasPesan judul="Tidak ada yang perlu diputuskan">
-              <TautanTombol href="/agent">Suruh agent nagih</TautanTombol>
+              <TautanTombol href={alamatAgent()}>Suruh agent nagih</TautanTombol>
             </KertasPesan>
           ))}
       </div>

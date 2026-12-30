@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Tombol } from "@/components/tombol";
+import { lupakanTugas } from "@/lib/aliran-agent";
 import { panggilApi, pesanGalat } from "@/lib/api";
 
 export function TombolMasuk() {
@@ -17,6 +18,8 @@ export function TombolMasuk() {
     setGalat(null);
     try {
       await panggilApi("/api/demo/masuk", { method: "POST" });
+      // Halaman ini hanya tampil kalau belum masuk, jadi jejak sesi lama dibuang.
+      lupakanTugas();
       pindah(() => router.replace("/beranda"));
     } catch (error) {
       setGalat(pesanGalat(error));
