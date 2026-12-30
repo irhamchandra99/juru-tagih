@@ -19,9 +19,9 @@ export default async function LayoutWarung({
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-[690px] bg-(image:--gradasi)"
         />
-        <div className="relative mx-auto flex max-w-[1100px] gap-7 pt-(--jarak-atas) lg:px-8 lg:pt-7">
+        <div className="relative mx-auto flex max-w-[1280px] pt-(--jarak-atas) lg:gap-3 lg:pt-7 lg:pr-2 lg:pl-6 xl:pr-4 xl:pl-8">
           <MenuSampingWarung />
-          <main className="mx-auto w-full max-w-[480px] min-w-0 pb-[calc(var(--jarak-menu)+110px)] lg:max-w-[560px] lg:pb-12">
+          <main className="mx-auto w-full max-w-[480px] min-w-0 pb-[calc(var(--jarak-menu)+110px)] lg:max-w-[560px] lg:pb-12 lg:has-[[data-lebar]]:max-w-none">
             {children}
           </main>
         </div>

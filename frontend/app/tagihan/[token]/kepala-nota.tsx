@@ -20,7 +20,7 @@ export function KepalaNota({
         <Link
           href={tutup}
           aria-label="Tutup nota"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/18 hover:bg-white/25 focus-visible:outline-white"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/18 transition duration-120 active:scale-97 hover:bg-white/25 focus-visible:outline-white"
         >
           <svg
             width="20"

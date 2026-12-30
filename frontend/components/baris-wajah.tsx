@@ -46,7 +46,7 @@ export function BarisWajah({ orang, label, idTerpilih, onPilih }: Props) {
                 type="button"
                 aria-pressed={terpilih}
                 onClick={() => onPilih(id)}
-                className="flex h-full w-full cursor-pointer flex-col items-center gap-[7px] rounded-[12px] pt-1 text-[13px] tracking-[-0.02em] text-white select-none focus-visible:outline-white focus-visible:-outline-offset-2"
+                className="flex h-full w-full cursor-pointer flex-col items-center gap-[7px] rounded-[12px] pt-1 text-[13px] tracking-[-0.02em] text-white transition duration-120 active:scale-97 select-none focus-visible:outline-white focus-visible:-outline-offset-2"
               >
                 <Wajah
                   nama={nama}

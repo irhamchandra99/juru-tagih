@@ -40,7 +40,7 @@ export function PilihOrang({ orang, onPilih }: Props) {
               <button
                 type="button"
                 onClick={() => onPilih(p)}
-                className="flex min-h-[70px] w-full cursor-pointer flex-col items-center gap-[3px] rounded-[12px] text-[13px] leading-[1.45] font-medium focus-visible:-outline-offset-2"
+                className="flex min-h-[70px] w-full cursor-pointer flex-col items-center gap-[3px] rounded-[12px] text-[13px] leading-[1.45] font-medium transition duration-120 active:scale-97 focus-visible:-outline-offset-2"
               >
                 <Wajah nama={p.nama} ukuran={46} />
                 <span className="max-w-full truncate px-0.5">{p.nama}</span>

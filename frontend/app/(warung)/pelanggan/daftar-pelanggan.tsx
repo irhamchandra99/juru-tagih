@@ -13,7 +13,7 @@ import type { BarisPelanggan } from "@/lib/pelanggan";
 import { cn } from "@/lib/utils";
 
 const KELAS_BULAT =
-  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/18 hover:bg-white/25 focus-visible:outline-white";
+  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/18 transition duration-120 active:scale-97 hover:bg-white/25 focus-visible:outline-white";
 
 function Ikon({ d }: { d: string }) {
   return (
@@ -57,9 +57,14 @@ export function DaftarPelanggan({
 
   function sorot(id: string) {
     setDipilih(id);
+    // Gulir dari JavaScript tidak ikut mati oleh aturan CSS.
+    const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
     daftar.current
       ?.querySelector(`[data-id="${id}"]`)
-      ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      ?.scrollIntoView({
+        block: "nearest",
+        behavior: tenang ? "auto" : "smooth",
+      });
   }
 
   function ubahMencari(buka: boolean) {

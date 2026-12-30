@@ -1,6 +1,6 @@
 "use client";
 
-import { skemaDetailTugasAgent } from "@juru-tagih/shared";
+import { skemaDetailTugasAgent, type DrafAksi } from "@juru-tagih/shared";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -10,16 +10,20 @@ import { Tombol } from "@/components/tombol";
 import { jalankanAgent } from "@/lib/agent";
 import { GalatApi, panggilApi, pesanGalat } from "@/lib/api";
 import { formatJam } from "@/lib/format";
+import type { InfoPerOrang } from "@/lib/izin";
 import {
   kerjaBaru,
   kerjaDariDetail,
   terapkanEvent,
   type KerjaAgent,
 } from "@/lib/kerja-agent";
+import { useLaptop } from "@/lib/layar";
 
 import { FormulirInstruksi } from "./formulir-instruksi";
 import { HasilKerja } from "./hasil-kerja";
 import { KertasKerja } from "./kertas-kerja";
+import { KolomAgent } from "./kolom-agent";
+import { PanelIzin } from "./panel-izin";
 import { SuruhLagi } from "./suruh-lagi";
 
 const JEDA_PERIKSA_MS = 3_000;
@@ -45,7 +49,29 @@ type Kendala = {
   jenis: "periksa" | "hilang";
 };
 
-export function RuangAgent() {
+/** Kerja agent, dan di laptop juga draf pertama yang menunggu izin. */
+export function RuangAgent({ info }: { info: Promise<InfoPerOrang> }) {
+  const laptop = useLaptop();
+  // Keputusan di panel. Disimpan terpisah, karena kerjanya bisa masih mengalir.
+  const [putusan, setPutusan] = useState<DrafAksi[]>([]);
+
+  return (
+    <KolomAgent
+      panel={
+        laptop && (
+          <PanelIzin
+            info={info}
+            onDiputuskan={(draf) => setPutusan((lama) => [...lama, draf])}
+          />
+        )
+      }
+    >
+      <RuangKerja putusan={putusan} />
+    </KolomAgent>
+  );
+}
+
+function RuangKerja({ putusan }: { putusan: DrafAksi[] }) {
   const router = useRouter();
   const alamat = useSearchParams();
   const idAlamat = alamat.get("tugas");
@@ -255,7 +281,7 @@ export function RuangAgent() {
           <button
             type="button"
             onClick={() => aliran.current?.abort()}
-            className="h-11 shrink-0 cursor-pointer rounded-full bg-white/18 px-4 font-semibold hover:bg-white/25 focus-visible:outline-white"
+            className="h-11 shrink-0 cursor-pointer rounded-full bg-white/18 px-4 font-semibold transition duration-120 active:scale-97 hover:bg-white/25 focus-visible:outline-white"
           >
             Hentikan
           </button>
@@ -295,7 +321,7 @@ export function RuangAgent() {
 
       {!berjalan && (
         <>
-          <HasilKerja kerja={kerja} />
+          <HasilKerja kerja={kerja} putusan={putusan} />
           <SuruhLagi onJalankan={(instruksi) => void jalankan(instruksi)} />
         </>
       )}

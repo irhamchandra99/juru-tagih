@@ -4,6 +4,7 @@ import {
   skemaPelanggan,
   skemaPesan,
   type DetailTugasAgent,
+  type DrafAksi,
   type EventAgent,
   type JenisDraf,
   type KodeError,
@@ -338,9 +339,16 @@ export type HasilOrang = {
   | { jenis: "draf"; drafId: string; jenisDraf: JenisDraf; status: StatusDraf }
 );
 
-/** Hasil per orang, keputusan paling berat di atas. */
-export function susunHasilOrang(kerja: KerjaAgent): HasilOrang[] {
+/**
+ * Hasil per orang, keputusan paling berat di atas. `putusan` adalah draf yang
+ * diputuskan di layar yang sama, jadi statusnya lebih baru dari `kerja`.
+ */
+export function susunHasilOrang(
+  kerja: KerjaAgent,
+  putusan: DrafAksi[],
+): HasilOrang[] {
   const baca = bacaLangkah(kerja);
+  const statusBaru = new Map(putusan.map((d) => [d.id, d.status]));
   const sebut = (id: string) => baca.nama.get(id) ?? "Pelanggan";
   return [
     ...baca.draf.map(
@@ -351,7 +359,7 @@ export function susunHasilOrang(kerja: KerjaAgent): HasilOrang[] {
         jenis: "draf",
         drafId: d.id,
         jenisDraf: d.jenis,
-        status: d.status,
+        status: statusBaru.get(d.id) ?? d.status,
       }),
     ),
     ...[...baca.terkirim].map(

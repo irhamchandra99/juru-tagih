@@ -29,7 +29,7 @@ export function KepalaBeranda() {
           <button
             type="button"
             aria-label="Buka menu"
-            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/18 focus-visible:outline-white lg:hidden"
+            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/18 transition duration-120 active:scale-97 focus-visible:outline-white lg:hidden"
           >
             <svg
               width="20"

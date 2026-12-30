@@ -57,3 +57,5 @@
 | 2026-12-30 | Kartu nota di Pembeli menampilkan sisa sekarang, bukan sisa saat pesan dikirim. Pesan terbaru ada di atas. | Setelah membayar, kartunya ikut berubah. Pesan yang baru disetujui langsung terlihat. |
 | 2026-12-30 | Pilihan pelanggan di Pembeli disimpan di alamat, bukan di browser. | Browser hanya menerima link nota milik orang yang sedang dilihat. |
 | 2026-12-30 | Token warna `--layar-hp` ditambah untuk latar obrolan di Pembeli. | Warnanya ada di gambar tetapi belum bernama. |
+| 2026-12-30 | Panel izin di layar Agent menampilkan draf dengan level tertinggi, sama dengan urutan `/izin`, dan tidak berganti sendiri sampai pemilik menekan "Lanjut". Di gambar, panelnya berisi surat Pak Budi. | Satu urutan untuk dua tempat. Draf baru dari agent tidak boleh menghapus surat yang sedang diubah. |
+| 2026-12-30 | Panel izin hanya dibuat di browser mulai 1024 px, bukan disembunyikan dengan CSS. | Tombolnya di HP menggantikan menu bawah, jadi panel yang tersembunyi akan ikut menghilangkan menu. |

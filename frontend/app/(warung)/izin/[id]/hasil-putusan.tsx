@@ -5,21 +5,23 @@ import { useEffect, useRef, useState } from "react";
 
 import { HalamanBuku } from "@/components/halaman-buku";
 import { KepalaLayar } from "@/components/kepala-layar";
-import { TautanTombol } from "@/components/tombol";
+import { TautanTombol, Tombol } from "@/components/tombol";
 import { Wajah } from "@/components/wajah";
 import { jelaskanPutusan, type Putusan } from "@/lib/izin";
 import { cn } from "@/lib/utils";
 
 import { KertasSurat } from "./kertas-surat";
+import type { PanelIzin } from "./ruang-izin";
 
 type Props = {
   putusan: Putusan;
   /** Draf lain yang masih menunggu. */
   berikutnya?: DrafDenganInfo;
+  panel?: PanelIzin;
 };
 
 /** Tampil hanya setelah server menjawab berhasil. */
-export function HasilPutusan({ putusan, berikutnya }: Props) {
+export function HasilPutusan({ putusan, berikutnya, panel }: Props) {
   const { draf, hasil } = putusan;
   const { judul, isi } = jelaskanPutusan(putusan);
   const suratTerkirim =
@@ -46,7 +48,11 @@ export function HasilPutusan({ putusan, berikutnya }: Props) {
 
   return (
     <>
-      <KepalaLayar judul="Izin" kembali="/izin" />
+      {panel ? (
+        <KepalaLayar judul="Izin" tingkat="h2" />
+      ) : (
+        <KepalaLayar judul="Izin" kembali="/izin" />
+      )}
       {suratTerkirim ? (
         // Suratnya menutupi hasil, lalu terbang. Miringnya tidak boleh melebarkan layar.
         <div className="grid overflow-x-clip px-[22px] pt-5 *:[grid-area:1/1]">
@@ -92,33 +98,45 @@ export function HasilPutusan({ putusan, berikutnya }: Props) {
 
       {!terbang && (
         <div className="mt-7 flex flex-col gap-2 px-4">
-          {berikutnya ? (
+          {berikutnya && panel ? (
+            <Tombol
+              ragam={ragam}
+              onClick={() => panel.onLanjut(berikutnya.id)}
+              className="w-full gap-2.5"
+            >
+              <IsiLanjut nama={berikutnya.nama_pelanggan} />
+            </Tombol>
+          ) : berikutnya ? (
             <TautanTombol
               href={`/izin/${berikutnya.id}`}
               ragam={ragam}
               className="w-full gap-2.5"
             >
-              <Wajah
-                nama={berikutnya.nama_pelanggan}
-                ukuran={34}
-                className="size-[34px]"
-              />
-              <span className="truncate">
-                Lanjut ke {berikutnya.nama_pelanggan}
-              </span>
+              <IsiLanjut nama={berikutnya.nama_pelanggan} />
             </TautanTombol>
           ) : (
             <>
               <p className={cn("mb-1 text-center text-base", suratTerkirim && "text-white")}>
                 Tidak ada lagi yang perlu diputuskan.
               </p>
-              <TautanTombol href="/beranda" ragam={ragam} className="w-full">
-                Kembali ke Beranda
-              </TautanTombol>
+              {!panel && (
+                <TautanTombol href="/beranda" ragam={ragam} className="w-full">
+                  Kembali ke Beranda
+                </TautanTombol>
+              )}
             </>
           )}
         </div>
       )}
+    </>
+  );
+}
+
+function IsiLanjut({ nama }: { nama: string }) {
+  return (
+    <>
+      <Wajah nama={nama} ukuran={34} className="size-[34px]" />
+      <span className="truncate">Lanjut ke {nama}</span>
     </>
   );
 }

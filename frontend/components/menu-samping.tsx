@@ -42,7 +42,7 @@ export function MenuSamping({
   const lokasiAsli = usePathname();
 
   return (
-    <aside className="hidden w-[220px] shrink-0 text-white lg:block">
+    <aside className="hidden w-[200px] shrink-0 text-white lg:block xl:w-[220px]">
       <Logo ukuran="sedang" className="h-11 pl-3.5" />
       <nav aria-label="Menu utama" className="mt-6 flex flex-col gap-1">
         {MENU.map(({ alamat, label, ikon }) => {
@@ -53,7 +53,7 @@ export function MenuSamping({
               href={alamat}
               aria-current={aktif ? "page" : undefined}
               className={cn(
-                "flex h-12 items-center gap-3 rounded-full px-4 font-semibold focus-visible:outline-white",
+                "flex h-12 items-center gap-3 rounded-full px-4 font-semibold transition duration-120 active:scale-97 focus-visible:outline-white",
                 aktif ? "bg-kertas text-tinta" : "hover:bg-white/12",
               )}
             >

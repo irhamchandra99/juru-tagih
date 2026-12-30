@@ -60,7 +60,7 @@ export default async function HalamanPelanggan({
         <Link
           href={alamatPembeli(id)}
           aria-label={`Lihat pesan untuk ${nama}`}
-          className="flex size-11 items-center justify-center rounded-full bg-white/18 hover:bg-white/25 focus-visible:outline-white"
+          className="flex size-11 items-center justify-center rounded-full bg-white/18 transition duration-120 active:scale-97 hover:bg-white/25 focus-visible:outline-white"
         >
           <svg
             width="20"

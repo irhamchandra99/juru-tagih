@@ -1,6 +1,6 @@
 "use client";
 
-import type { InputKeputusanDraf } from "@juru-tagih/shared";
+import type { DrafAksi, InputKeputusanDraf } from "@juru-tagih/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -8,7 +8,7 @@ import { GagalDraf } from "@/components/gagal-draf";
 import { KertasMemuat, KertasPesan } from "@/components/keadaan";
 import { KepalaLayar } from "@/components/kepala-layar";
 import { useDraf } from "@/components/penyedia-draf";
-import { TautanTombol } from "@/components/tombol";
+import { TautanTombol, Tombol } from "@/components/tombol";
 import { GalatApi, pesanGalat } from "@/lib/api";
 import { putuskanDraf, urutkanDraf } from "@/lib/draf";
 import type { InfoPerOrang, Putusan } from "@/lib/izin";
@@ -33,11 +33,19 @@ export type PropsKeputusan = {
   galat: string | null;
   onHapusGalat: () => void;
   onPutuskan: (input: InputKeputusanDraf) => Promise<void>;
+  /** Tampil di samping isi lain, jadi tidak perlu tombol untuk keluar. */
+  diPanel: boolean;
 };
 
-type Props = { id: string; info: Promise<InfoPerOrang> };
+/** Kalau diisi, ruangnya menjadi panel di layar Agent, tanpa pindah halaman. */
+export type PanelIzin = {
+  onLanjut: (id: string) => void;
+  onDiputuskan: (draf: DrafAksi) => void;
+};
 
-export function RuangIzin({ id, info }: Props) {
+type Props = { id: string; info: Promise<InfoPerOrang>; panel?: PanelIzin };
+
+export function RuangIzin({ id, info, panel }: Props) {
   const router = useRouter();
   const { keadaan, muatUlang } = useDraf();
   const [putusan, setPutusan] = useState<Putusan | null>(null);
@@ -50,6 +58,10 @@ export function RuangIzin({ id, info }: Props) {
   const antrean = keadaan.status === "berisi" ? urutkanDraf(keadaan.draf) : [];
   const urutan = antrean.findIndex((d) => d.id === id);
   const draf = antrean[urutan];
+  const berikutnya = antrean.find((d) => d.id !== id);
+  const kepala = panel
+    ? ({ tingkat: "h2" } as const)
+    : ({ tingkat: "h1", kembali: "/izin" } as const);
 
   // Draf yang baru dibuat agent bisa belum ada di daftar yang sudah dimuat.
   const perluPeriksa =
@@ -72,6 +84,7 @@ export function RuangIzin({ id, info }: Props) {
         batasBaru: input.batas_baru,
         kasbonId: input.kasbon_id,
       });
+      panel?.onDiputuskan(hasil.draf);
       window.scrollTo({ top: 0 });
       void muatUlang();
       router.refresh();
@@ -96,7 +109,8 @@ export function RuangIzin({ id, info }: Props) {
     return (
       <HasilPutusan
         putusan={putusan}
-        berikutnya={antrean.find((d) => d.id !== id)}
+        berikutnya={berikutnya}
+        panel={panel}
       />
     );
   }
@@ -104,7 +118,7 @@ export function RuangIzin({ id, info }: Props) {
   if (!draf) {
     return (
       <>
-        <KepalaLayar judul="Izin" kembali="/izin" />
+        <KepalaLayar judul="Izin" {...kepala} />
         <div className="pt-5">
           {keadaan.status === "gagal" ? (
             <GagalDraf pesan={keadaan.pesan} />
@@ -119,7 +133,13 @@ export function RuangIzin({ id, info }: Props) {
                 "Mungkin sudah kamu putuskan, atau data demo baru saja direset."
               }
             >
-              <TautanTombol href="/izin">Lihat yang menunggu</TautanTombol>
+              {panel && berikutnya ? (
+                <Tombol onClick={() => panel.onLanjut(berikutnya.id)}>
+                  Lihat berikutnya
+                </Tombol>
+              ) : (
+                <TautanTombol href="/izin">Lihat yang menunggu</TautanTombol>
+              )}
             </KertasPesan>
           )}
         </div>
@@ -133,7 +153,7 @@ export function RuangIzin({ id, info }: Props) {
     <>
       <KepalaLayar
         judul={berisiko ? "Mau diapakan?" : "Kirim surat ini?"}
-        kembali="/izin"
+        {...kepala}
       >
         {antrean.length > 1 && `${urutan + 1} dari ${antrean.length}`}
       </KepalaLayar>
@@ -144,6 +164,7 @@ export function RuangIzin({ id, info }: Props) {
         galat={galat}
         onHapusGalat={() => setGalat(null)}
         onPutuskan={putuskan}
+        diPanel={panel !== undefined}
       />
     </>
   );

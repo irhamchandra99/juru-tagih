@@ -75,7 +75,7 @@ export function LembarMenu({ pembuka, awal = "menu" }: Props) {
             <button
               type="button"
               onClick={() => setTahap("konfirmasi")}
-              className="mt-3 block w-full cursor-pointer border-y border-garis py-3.5 text-left"
+              className="mt-3 block w-full cursor-pointer border-y border-garis py-3.5 text-left transition duration-120 active:scale-97"
             >
               <span className="block text-base font-semibold">
                 Reset data demo

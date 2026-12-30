@@ -145,7 +145,7 @@ export function SuratDraf({
             </Tombol>
           )}
 
-          <div className="mt-3 flex flex-col gap-2 px-1 text-base">
+          <div className="mt-3 flex flex-col gap-2 px-1 text-base wrap-anywhere">
             {draf.peringatan_jam && (
               <p className="rounded-[12px] bg-amber-pucat px-4 py-3 text-amber">
                 {dalamJamKirim()

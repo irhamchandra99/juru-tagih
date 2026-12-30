@@ -63,7 +63,7 @@ export function NotaLunas({
           <RincianNota tagihan={t} />
           <div className="mt-3 flex items-center justify-between gap-2">
             <span className="text-base font-semibold">Sisa</span>
-            <CapLunas className="-my-2" />
+            <CapLunas menghentak={baruDibayar} className="-my-2" />
             <span className="text-[32px] leading-tight font-bold tracking-[-0.03em]">
               {formatRupiah(t.sisa)}
             </span>

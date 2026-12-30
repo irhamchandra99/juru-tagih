@@ -38,7 +38,7 @@ export function JanjiBayar({ pilihan, janji, hariIni, onUbah }: Props) {
           aria-expanded={terbuka}
           aria-controls={terbuka ? idPilihan : undefined}
           onClick={() => setTerbuka(!terbuka)}
-          className="-my-[5px] -mr-2 min-h-11 cursor-pointer rounded-[10px] px-2 text-right font-semibold text-biru"
+          className="-my-[5px] -mr-2 min-h-11 cursor-pointer rounded-[10px] px-2 transition duration-120 active:scale-97 text-right font-semibold text-biru"
         >
           <span className="sr-only">Ganti janji bayar, sekarang </span>
           {pilihan === "tanggal" ? (

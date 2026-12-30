@@ -24,7 +24,7 @@ type Props = {
 export function TaliNota({ label, nota, idTerpilih, onPilih }: Props) {
   const seret = useSeret<HTMLDivElement>();
   return (
-    <div className="geser" {...seret}>
+    <div className="geser ujung-pudar" {...seret}>
       <ul
         aria-label={label}
         className="tali-nota flex w-max min-w-full items-start gap-2.5 px-2.5 pb-5"

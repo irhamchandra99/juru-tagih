@@ -84,7 +84,7 @@ export function MenuBawah({ jumlahDraf = 0, lokasi }: PropsMenu) {
           href="/agent"
           aria-label="Agent"
           aria-current={aktif("/agent") ? "page" : undefined}
-          className="-mt-[18px] flex size-16 items-center justify-center justify-self-center rounded-full bg-biru-pusat text-white shadow-[0_0_0_6px_rgba(43,125,235,0.14),0_6px_16px_rgba(17,85,217,0.28)]"
+          className="-mt-[18px] flex size-16 items-center justify-center justify-self-center rounded-full bg-biru-pusat text-white transition duration-120 active:scale-97 shadow-[0_0_0_6px_rgba(43,125,235,0.14),0_6px_16px_rgba(17,85,217,0.28)]"
         >
           <Lambang tinggi={25} />
         </Link>

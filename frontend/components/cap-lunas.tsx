@@ -8,9 +8,12 @@ const UKURAN = {
 
 export function CapLunas({
   ukuran = "besar",
+  menghentak = false,
   className,
 }: {
   ukuran?: keyof typeof UKURAN;
+  /** Hanya saat kasbonnya baru saja dilunasi. */
+  menghentak?: boolean;
   className?: string;
 }) {
   return (
@@ -18,6 +21,7 @@ export function CapLunas({
       className={cn(
         "inline-block border-hijau font-bold tracking-[0.03em] text-hijau",
         UKURAN[ukuran],
+        menghentak && "animate-hentak",
         className,
       )}
     >

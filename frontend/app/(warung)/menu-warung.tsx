@@ -28,7 +28,7 @@ export function MenuSampingWarung() {
         pembuka={
           <button
             type="button"
-            className="mt-6 flex h-12 w-full cursor-pointer items-center rounded-full px-4 text-left font-medium text-tinta hover:bg-white/25 focus-visible:outline-tinta"
+            className="mt-6 flex h-12 w-full cursor-pointer items-center rounded-full px-4 text-left font-medium text-tinta transition duration-120 active:scale-97 hover:bg-white/25 focus-visible:outline-tinta"
           >
             Reset data demo
           </button>

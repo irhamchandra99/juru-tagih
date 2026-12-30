@@ -1,5 +1,7 @@
 "use client";
 
+import type { DrafAksi } from "@juru-tagih/shared";
+
 import { TautanTombol } from "@/components/tombol";
 import { Wajah } from "@/components/wajah";
 import { keteranganDraf } from "@/lib/draf";
@@ -13,8 +15,15 @@ import {
 import { cn } from "@/lib/utils";
 
 /** Hasil per orang. Kalau tidak ada, jawaban agent yang ditampilkan. */
-export function HasilKerja({ kerja }: { kerja: KerjaAgent }) {
-  const hasil = susunHasilOrang(kerja);
+export function HasilKerja({
+  kerja,
+  putusan,
+}: {
+  kerja: KerjaAgent;
+  /** Draf yang baru diputuskan di panel samping. */
+  putusan: DrafAksi[];
+}) {
+  const hasil = susunHasilOrang(kerja, putusan);
 
   if (hasil.length === 0) {
     if (kerja.status !== "selesai") return null;

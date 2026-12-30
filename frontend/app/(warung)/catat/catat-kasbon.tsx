@@ -356,7 +356,7 @@ function Formulir({
                   <button
                     type="button"
                     onClick={() => setOrangBaru(true)}
-                    className="min-h-11 max-w-full cursor-pointer truncate text-left font-semibold text-biru"
+                    className="min-h-11 max-w-full cursor-pointer truncate transition duration-120 active:scale-97 text-left font-semibold text-biru"
                   >
                     “{nama.trim()}” orang baru
                   </button>
@@ -434,7 +434,7 @@ function Formulir({
                     <button
                       type="button"
                       onClick={muatRincian}
-                      className="-my-[5px] -mr-2 min-h-11 cursor-pointer rounded-[10px] px-2 font-semibold text-biru"
+                      className="-my-[5px] -mr-2 min-h-11 cursor-pointer rounded-[10px] px-2 transition duration-120 active:scale-97 font-semibold text-biru"
                     >
                       Gagal dimuat, coba lagi
                     </button>

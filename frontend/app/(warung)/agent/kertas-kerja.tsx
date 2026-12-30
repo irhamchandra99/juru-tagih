@@ -96,7 +96,12 @@ function Baris({ baris: { judul, status, keterangan } }: { baris: BarisKerja }) 
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          {status === "selesai" && <path d="M5 12.5l4.5 4.5L19 7.5" />}
+          {/* Selalu ada, supaya tergoresnya hanya saat langkahnya selesai. */}
+          <path
+            d="M5 12.5l4.5 4.5L19 7.5"
+            pathLength={1}
+            className={cn("gores", status !== "selesai" && "belum-gores")}
+          />
           {status === "dikerjakan" && <path d="M6 12h.01M12 12h.01M18 12h.01" />}
           {status === "gagal" && <path d="M12 5v8M12 18.5h.01" />}
           {status === "berhenti" && <path d="M7 12h10" />}

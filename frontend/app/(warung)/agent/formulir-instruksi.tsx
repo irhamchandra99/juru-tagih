@@ -26,7 +26,7 @@ export function FormulirInstruksi({
 
   return (
     <>
-      <h1 className="px-4 text-[29px] leading-[1.15] font-semibold tracking-[-0.03em] text-balance text-white">
+      <h1 className="px-4 lg:flex lg:min-h-11 lg:items-center text-[29px] leading-[1.15] font-semibold tracking-[-0.03em] text-balance text-white">
         Mau suruh agent apa?
       </h1>
       <form

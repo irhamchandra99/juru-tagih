@@ -36,6 +36,7 @@ export function PilihanTindakan({
   galat,
   onHapusGalat,
   onPutuskan,
+  diPanel,
 }: Props) {
   const [tindakan, setTindakan] = useState<TindakanBerisiko | null>(null);
   const [batasBaru, setBatasBaru] = useState<number | null>(null);
@@ -45,6 +46,7 @@ export function PilihanTindakan({
   const nama = draf.nama_pelanggan;
   const kasbon = draf.kasbon_belum_lunas;
   const hariTelat = Math.max(0, ...kasbon.map((k) => k.hari_telat));
+  const sisa = totalSisa(draf);
   const memproses = mengirim !== null;
 
   const daftar = susunPilihan(draf);
@@ -105,8 +107,16 @@ export function PilihanTindakan({
               <TurusBesar info={info} id={draf.pelanggan_id} />
             </Suspense>
           </div>
-          <p className="mt-2.5 text-[clamp(26px,9.7vw,38px)] leading-[1.15] font-bold tracking-[-0.04em]">
-            {formatRupiah(totalSisa(draf))}
+          <p
+            className={cn(
+              "mt-2.5 leading-[1.15] font-bold tracking-[-0.04em]",
+              // Mulai 100 juta, ukuran biasa lebih lebar dari kertasnya.
+              sisa >= 100_000_000
+                ? "text-[clamp(26px,8cqi,32px)]"
+                : "text-[clamp(26px,9.7cqi,38px)]",
+            )}
+          >
+            {formatRupiah(sisa)}
           </p>
           <p className="mt-0.5 text-sm text-tinta-redup">
             {kasbon.length} kasbon
@@ -188,9 +198,11 @@ export function PilihanTindakan({
           </p>
         )}
         <div className="flex gap-2 lg:mt-5">
-          <TautanTombol href="/izin" ragam="putih" className="w-[104px] px-3">
-            Nanti
-          </TautanTombol>
+          {!diPanel && (
+            <TautanTombol href="/izin" ragam="putih" className="w-[104px] px-3">
+              Nanti
+            </TautanTombol>
+          )}
           <Tombol
             disabled={kurang !== null || memproses}
             labelProses={mengirim === "setujui" && "Menjalankan…"}

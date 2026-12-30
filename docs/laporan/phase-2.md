@@ -119,11 +119,12 @@ Diuji 2026-12-26 secara lokal terhadap build production (`next start`) dan proje
 - Kalau jawaban pembayaran putus, notanya diperiksa dulu sebelum boleh membayar lagi, supaya tidak terbayar dua kali.
 - `/pembeli`: pilih pelanggan, lalu pesan yang ia terima dengan kartu nota. Bawaannya pelanggan dengan pesan terbaru, dan `pelanggan_id` dari alamat dibaca. Pesan tanpa link tampil tanpa kartu nota.
 - Setelah membayar, Beranda, Pelanggan, dan Pembeli di tab yang sama menampilkan sisa yang baru.
+- Laptop, mulai 1024 px: menu samping menggantikan menu bawah, dan layar lain tetap satu kolom di tengah, paling lebar 560 px. Layar Agent menampilkan draf pertama yang menunggu di kanan, memakai `RuangIzin` yang sama dengan `/izin/[id]`. Setelah diputuskan, statusnya di hasil kerja ikut berubah dan draf berikutnya dibuka tanpa pindah halaman.
+- Semua gerak di tabel Gerak `DESIGN.md`. Yang baru: centang dan turus agent tergores, cap LUNAS menghentak saat kasbon baru dilunasi, dan semua tombol mengecil saat ditekan. Hover hanya untuk perangkat dengan kursor, dan semuanya mati saat `prefers-reduced-motion`.
 
 ### Belum
 
 - Pengingat yang benar-benar terkirim dari `/agent` di dalam jam kirim belum diuji.
-- Gerak dari tabel Gerak, selain tombol yang mengecil, balikan halaman di Beranda dan Catat, ayunan nota di Pelanggan, dan surat terbang di Izin.
 - Pemeriksaan di HP sungguhan, termasuk ruang aman layar berponi.
 
 ### Masalah
@@ -208,8 +209,18 @@ Tagihan, lunas, dan Pembeli diuji 2026-12-30 di Chrome headless:
 - Dilihat pada 360x640, 390x844, dan 1280x800 tanpa geser samping dan tanpa error di console. `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
 - Data demo belum direset. Kasbon Pak Budi sekarang lunas.
 
+Laptop dan gerak diuji 2026-12-30 di Chrome headless terhadap `next start`, dengan halaman dari Supabase online, sedangkan jawaban draf, agent, dan pembayaran diganti di browser:
+
+- Semua layar dilihat pada 360, 390, 768, 1024, dan 1440 px: tanpa geser samping, tanpa error di console, dan hanya satu menu yang tampil.
+- Panel Agent: kosong, gagal dimuat, memilih tindakan Pak Joko, lanjut ke surat Pak Budi, mengubah isinya, lalu menyetujui dengan dua klik cepat. Hanya satu permintaan yang terkirim per keputusan.
+- Surat yang sedang diubah di panel tidak terganti waktu agent menambah draf yang levelnya lebih tinggi.
+- Di bawah 1024 px panelnya tidak dibuat sama sekali, termasuk setelah jendela diperkecil.
+- Lama gerak dibaca dari browser: 120, 280, 300, 350, 600, dan 700 ms sesuai tabel. Membuka log agent yang sudah selesai tidak memutar gerak. Dengan `prefers-reduced-motion`, hasil akhirnya langsung terlihat.
+- Nama 100 karakter dan utang Rp3.000.000.000 di panel. Keduanya sempat melebihi kertas dan sudah diperbaiki, juga untuk `/izin/[id]`.
+- Balikan halaman Catat (600 ms) tidak diubah dan tidak diuji ulang. Panel belum diuji dengan agent sungguhan, dan belum dibuka di laptop selain Chrome.
+- `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
+
 ### Langkah berikutnya
 
 - Uji `/agent` dengan AI sungguhan di dalam jam kirim.
-- Tampilan laptop dan gerak, termasuk hentakan cap LUNAS.
 - Reset data demo sebelum mengulang alur penuh.
