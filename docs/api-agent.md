@@ -225,7 +225,9 @@ Error: 401.
 
 ## GET /api/agent/:id
 
-Detail satu tugas agent beserta seluruh log langkah (`langkah`, urut `urutan` naik) dan semua draf yang dibuat pada tugas tersebut (`draf`).
+Detail satu tugas agent beserta seluruh log langkah (`langkah`, urut `urutan` naik) dan semua draf terkait tugas tersebut (`draf`, termasuk draf `menunggu` dari tugas sebelumnya yang dipakai ulang saat *"Coba lagi"* dengan status terbarunya di database).
+
+> **Catatan idempotensi saat "Coba lagi":** Jika tugas sebelumnya gagal di tengah lalu dijalankan ulang sebagai tugas baru, `simpanDraf` (dan fallback `pengingat_jam_tutup`) memakai ulang draf berstatus `menunggu` yang sudah ada lintas tugas (`duplikat: true`) alih-alih membuat draf ganda, dan `kirimPesan` tidak mengirim ulang pengingat Level 1 otomatis yang sudah terkirim untuk kasbon yang sama pada hari WIB yang sama (`terkirim: true, duplikat: true`).
 
 ```json
 {

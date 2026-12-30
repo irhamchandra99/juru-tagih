@@ -137,3 +137,23 @@ export async function ambilDrafTugas(
 
   return lengkapiDaftarDraf(supabase, data ?? []);
 }
+
+/** Mengambil detail draf berdasarkan daftar ID (mis. draf yang dipakai ulang lintas tugas). */
+export async function ambilDrafBerdasarkanId(
+  supabase: SupabaseClient,
+  drafIds: string[],
+): Promise<DrafDenganInfo[]> {
+  const unik = [...new Set(drafIds)];
+  if (unik.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("draf_aksi")
+    .select(KOLOM_DRAF)
+    .in("id", unik)
+    .order("dibuat_pada", { ascending: false })
+    .order("id", { ascending: true })
+    .overrideTypes<BarisDraf[], { merge: false }>();
+  if (error) throw error;
+
+  return lengkapiDaftarDraf(supabase, data ?? []);
+}

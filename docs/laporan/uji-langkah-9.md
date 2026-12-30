@@ -26,13 +26,13 @@ Diurutkan dari yang paling mengganggu demo.
 | No | Masalah | Yang memperbaiki | Status |
 | --- | --- | --- | --- |
 | 1 | Layanan AI menolak permintaan (429, kuota atau batas permintaan), jadi agent tidak menghasilkan apa pun. Perlu periksa kuota dan siapkan cadangan. | BE Agent | Belum |
-| 2 | Menyuruh agent dua kali untuk kasbon yang sama menghasilkan 2 surat per orang (4 draf) dan 2 pengingat untuk Bu Sari. Server hanya mencegah draf dobel dalam satu tugas. | BE Agent | Belum |
+| 2 | Menyuruh agent dua kali untuk kasbon yang sama menghasilkan 2 surat per orang (4 draf) dan 2 pengingat untuk Bu Sari. Server hanya mencegah draf dobel dalam satu tugas. | BE Agent | Sudah diperbaiki di be-agent, belum diuji ulang dari layar |
 | 3 | Memuat ulang halaman atau koneksi putus membuat server menghentikan agent. "Coba lagi" mengulang dari awal, jadi bisa memicu nomor 2. | BE Agent | Belum |
 | 4 | Pindah layar selagi agent bekerja menghilangkan jejaknya. Agent tetap selesai, tetapi layar Agent kembali kosong. | FE | Selesai |
 | 5 | Semua orang memakai satu akun demo. Reset oleh satu orang mengganti semua id, jadi orang lain yang sedang mencatat mendapat "Pelanggan tidak ditemukan", dan "Coba lagi" di sana tidak akan berhasil. | BE Data | Belum |
 | 6 | Level tidak tertulis di halaman pelanggan, padahal diminta PRD. | FE | Selesai |
 | 7 | Nama tool tidak bisa dilihat di layar Agent, padahal diminta PRD. | FE | Selesai, lewat "Detail teknis" |
-| 8 | Surat dari AI menulis tanggal seperti "2027-01-06", bukan "6 Januari". Terlihat sebelum Langkah 9, dan belum bisa diperiksa ulang karena AI gagal. | BE Agent | Belum |
+| 8 | Surat dari AI menulis tanggal seperti "2027-01-06", bukan "6 Januari". Terlihat sebelum Langkah 9, dan belum bisa diperiksa ulang karena AI gagal. | BE Agent | Sudah diperbaiki di be-agent, belum diuji ulang dari layar |
 | 9 | Beranda, Izin, dan Pembeli menulis "Warung kamu", bukan nama warungnya. Perlu query nama warung dulu. | BE Data, lalu FE | Belum |
 | 10 | Kontras teks putih di laptop kurang dari 4,5:1: menu "Pembeli" 4,41 dan nama di Beranda 4,46. | FE | Selesai |
 | 11 | Tombol "Hentikan" 3,8:1 di laptop dan sekitar 3,4:1 di HP. Keterangan "Pengiriman ini simulasi." di surat 4,45:1 di HP. Ditemukan saat mengukur ulang. | FE | Selesai |

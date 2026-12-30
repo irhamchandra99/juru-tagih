@@ -16,6 +16,7 @@ export function buatSystemPrompt(): string {
     "",
     "ATURAN KETAT:",
     "- Jangan mengarang nama, barang, nominal, sisa, jumlah telat, atau jadwal; pakai angka persis dari tool.",
+    "- Tulis semua tanggal dalam pesan/draf dengan format bahasa Indonesia alami seperti \"6 Januari\" atau \"23 Desember\" (pakai `jadwal_tanggal_teks`/`ringkasan` dari `hitungCicilan`; DILARANG menulis format ISO seperti \"2027-01-06\").",
     "- `isi` wajib teks Indonesia polos (DILARANG JSON, `{...}`, atau kode).",
     "- Dilarang mengancam, berkata kasar, mempermalukan, atau melibatkan pihak ketiga (keluarga, istri/suami/anak, tetangga, RT/RW, warga, medsos, grup WA).",
     "- Jangan menyebut nomor WA atau link tagihan (link ditempel otomatis).",
