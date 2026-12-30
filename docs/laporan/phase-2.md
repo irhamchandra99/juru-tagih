@@ -109,6 +109,7 @@ Diuji 2026-12-26 secara lokal terhadap build production (`next start`) dan proje
 - `/pelanggan/baru`: nama dengan wajah yang mengikutinya, nomor WA, dan batas kasbon.
 - Kalau jawaban server putus, percobaan berikutnya memeriksa dulu apakah pelanggan atau kasbonnya sudah tersimpan, supaya tidak tercatat dua kali.
 - `/agent`: isian instruksi dengan saran, rencana dan baris kerja selama agent berjalan, turus kemajuan, lalu hasil per orang. Id tugas disimpan di alamat, jadi log yang sama tampil setelah dimuat ulang. Tugas yang masih berjalan diperiksa ulang tiap 3 detik, paling lama 90 detik.
+- "Detail teknis" di kertas Kerja agent: urutan nama tool dan hasil singkatnya, awalnya tertutup, dan tetap ada setelah dimuat ulang.
 - `lib/agent.ts` (pembaca stream) dan `lib/kerja-agent.ts` (event atau log menjadi baris kerja, dipakai untuk stream dan hasil GET).
 - Pengingat yang ditahan karena di luar jam kirim tampil sebagai "Menunggu izin, di luar jam kirim", bukan gagal.
 - `/izin`: daftar draf yang menunggu, level tertinggi di atas, dengan keadaan memuat, kosong, dan gagal.
@@ -218,6 +219,12 @@ Laptop dan gerak diuji 2026-12-30 di Chrome headless terhadap `next start`, deng
 - Lama gerak dibaca dari browser: 120, 280, 300, 350, 600, dan 700 ms sesuai tabel. Membuka log agent yang sudah selesai tidak memutar gerak. Dengan `prefers-reduced-motion`, hasil akhirnya langsung terlihat.
 - Nama 100 karakter dan utang Rp3.000.000.000 di panel. Keduanya sempat melebihi kertas dan sudah diperbaiki, juga untuk `/izin/[id]`.
 - Balikan halaman Catat (600 ms) tidak diubah dan tidak diuji ulang. Panel belum diuji dengan agent sungguhan, dan belum dibuka di laptop selain Chrome.
+
+"Detail teknis" diuji 2026-12-30 di Chrome headless pada 360, 390, dan 1280 px dengan Supabase dan model tiruan:
+
+- Dibuka dengan keyboard selama agent berjalan, dan isinya sama setelah halaman dimuat ulang. Tanpa geser samping.
+- Token, nomor WA, dan id yang sengaja diselipkan ke hasil tool tidak tampil. Dicoba juga dengan tool yang gagal, ditahan karena jam, dan belum selesai.
+- Belum diuji dengan AI sungguhan.
 - `npm run lint`, `npm run typecheck`, dan `npm run build` lolos.
 
 ### Langkah berikutnya

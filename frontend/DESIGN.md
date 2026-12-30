@@ -146,7 +146,7 @@ Gambar dibuat sebelum API selesai. Yang berikut ini **mengikuti aplikasi, bukan 
 
 ### Layar Agent
 
-Nama tool **tidak ditampilkan** ke pemilik warung. Beberapa panggilan tool yang sama digabung menjadi satu baris:
+Nama tool tidak ditampilkan di daftar langkah. Urutan tool dan hasil singkatnya ada di **Detail teknis** di bawah daftar itu, yang awalnya tertutup. Beberapa panggilan tool yang sama digabung menjadi satu baris:
 
 | `nama_tool` | Judul | Keterangan, dihitung dari `hasil` |
 | --- | --- | --- |

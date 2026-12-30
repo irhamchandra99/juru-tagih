@@ -10,6 +10,8 @@ import {
 } from "@/lib/kerja-agent";
 import { cn } from "@/lib/utils";
 
+import { DetailTeknis } from "./detail-teknis";
+
 function kalimatStatus(kerja: KerjaAgent, baris: BarisKerja[]) {
   const selesai = baris.filter((b) => b.status === "selesai").length;
   if (kerja.status === "selesai") return `${selesai} langkah selesai`;
@@ -68,6 +70,8 @@ export function KertasKerja({
             ))}
           </ol>
         )}
+
+        {kerja.langkah.length > 0 && <DetailTeknis kerja={kerja} />}
       </HalamanBuku>
     </div>
   );

@@ -3,6 +3,7 @@ import {
   skemaKasbonTelat,
   skemaPelanggan,
   skemaPesan,
+  skemaRingkasanPelanggan,
   type DetailTugasAgent,
   type DrafAksi,
   type EventAgent,
@@ -155,6 +156,10 @@ const skemaDaftarTelat = skemaKasbonTelat
   .pick({ id: true, pelanggan_id: true, nama_pelanggan: true, sisa: true })
   .array();
 const skemaOrang = skemaPelanggan.pick({ id: true, nama: true });
+const skemaRingkasRiwayat = skemaRingkasanPelanggan.pick({
+  jumlah_telat: true,
+  total_sisa: true,
+});
 const skemaDraf = skemaDrafAksi.pick({
   id: true,
   pelanggan_id: true,
@@ -328,6 +333,80 @@ export function susunBarisKerja(kerja: KerjaAgent): BarisKerja[] {
     const { keterangan, gagal } = jelaskan(tool, langkah, baca);
     return { ...dasar, status: gagal ? "gagal" : "selesai", keterangan };
   });
+}
+
+export type RincianTool = {
+  urutan: number;
+  nama_tool: string;
+  hasil: string;
+};
+
+/**
+ * Hasil satu panggilan tool dalam satu kalimat. Hanya kolom yang disebut di
+ * sini yang ditampilkan, jadi id, token, dan nomor WA tidak bisa ikut.
+ */
+function ringkasHasil(langkah: Langkah, baca: Bacaan): string {
+  const { nama_tool, hasil } = langkah;
+  if (isi(hasil, "error") !== undefined) return "gagal";
+  const nama = baca.nama.get(baca.orangDari(langkah) ?? "");
+  const untuk = (teks: string) => (nama ? `${nama}: ${teks}` : teks);
+
+  switch (nama_tool) {
+    case "cariKasbonTelat": {
+      const daftar = skemaDaftarTelat.safeParse(isi(hasil, "daftar"));
+      if (!daftar.success) return "gagal";
+      if (daftar.data.length === 0) return "tidak ada yang telat";
+      const orang = new Set(daftar.data.map((k) => k.pelanggan_id)).size;
+      const total = daftar.data.reduce((jumlah, k) => jumlah + k.sisa, 0);
+      return `${daftar.data.length} kasbon, ${orang} orang, ${formatRupiah(total)}`;
+    }
+    case "ambilRiwayat": {
+      if (isi(hasil, "ditemukan") !== true) return untuk("tidak ditemukan");
+      const riwayat = skemaRingkasRiwayat.safeParse(isi(hasil, "pelanggan"));
+      return untuk(
+        riwayat.success
+          ? `telat ${riwayat.data.jumlah_telat} kali, sisa ${formatRupiah(riwayat.data.total_sisa)}`
+          : "riwayat ditemukan",
+      );
+    }
+    case "hitungCicilan": {
+      if (isi(hasil, "berhasil") !== true) return untuk("tidak bisa dihitung");
+      const opsi = isi(hasil, "opsi");
+      return untuk(
+        Array.isArray(opsi) ? `${opsi.length} pilihan cicilan` : "sudah dihitung",
+      );
+    }
+    case "kirimPesan":
+      if (isi(hasil, "terkirim") === true) return untuk("terkirim (simulasi)");
+      return untuk(
+        isi(hasil, "ditahan_ke_draf") === true
+          ? "jadi draf, di luar jam kirim"
+          : "tidak terkirim",
+      );
+    case "simpanDraf":
+      if (isi(hasil, "tersimpan") !== true) return untuk("draf tidak tersimpan");
+      return untuk(
+        isi(hasil, "duplikat") === true ? "draf sudah ada" : "draf tersimpan",
+      );
+    case "ubahStatusPelanggan":
+      return untuk("ditolak, harus lewat izin pemilik");
+    default:
+      return "selesai";
+  }
+}
+
+/** Setiap panggilan tool sesuai urutannya, tanpa digabung. */
+export function susunRincianTool(kerja: KerjaAgent): RincianTool[] {
+  const baca = bacaLangkah(kerja);
+  return kerja.langkah.map((l) => ({
+    urutan: l.urutan,
+    nama_tool: l.nama_tool,
+    hasil: l.selesai
+      ? ringkasHasil(l, baca)
+      : kerja.status === "berjalan"
+        ? "sedang berjalan…"
+        : "belum selesai",
+  }));
 }
 
 export type HasilOrang = {
