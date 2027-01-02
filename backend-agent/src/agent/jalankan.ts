@@ -6,15 +6,22 @@ import { stepCountIs, streamText } from "ai";
 import { perbaruiTugasAgent } from "../queries/agent";
 import { buatSemuaTool } from "../tools";
 import { bersihkanDataRahasia } from "../tools/sanitasi";
-import { catatErrorAi } from "./errors";
-import { ambilModel } from "./model";
+import { catatErrorAi, layakFallbackModel } from "./errors";
+import { ambilDaftarModel, type KandidatModel } from "./model";
 import { buatSystemPrompt } from "./prompt";
 
 const ENCODER = new TextEncoder();
 const BATAS_LANGKAH_AGENT = 15;
 const BATAS_WAKTU_AGENT_MS = 55_000;
+const SISA_WAKTU_MINIMAL_FALLBACK_MS = 12_000;
 const RINGKASAN_BAWAAN =
   "Tugas selesai diproses. Periksa log langkah dan kotak persetujuan untuk rinciannya.";
+
+export type OpsiStreamAgent = {
+  daftarModel?: KandidatModel[];
+  batasWaktuMs?: number;
+  sisaWaktuMinimalFallbackMs?: number;
+};
 
 type DataEventAgent = {
   [E in EventAgent as E["event"]]: E["data"];
@@ -45,10 +52,14 @@ export function buatStreamAgent(
   supabase: SupabaseClient,
   tugas: TugasAgent,
   signal?: AbortSignal,
+  opsi?: OpsiStreamAgent,
 ): ReadableStream<Uint8Array> {
   let streamTertutup = false;
   let karenaTimeout = false;
   const controllerAbort = new AbortController();
+  const batasWaktuMs = opsi?.batasWaktuMs ?? BATAS_WAKTU_AGENT_MS;
+  const sisaWaktuMinimalFallbackMs =
+    opsi?.sisaWaktuMinimalFallbackMs ?? SISA_WAKTU_MINIMAL_FALLBACK_MS;
 
   function hentikanDenganAlasan(error: Error) {
     if (!controllerAbort.signal.aborted) {
@@ -58,6 +69,7 @@ export function buatStreamAgent(
 
   return new ReadableStream<Uint8Array>({
     async start(controller) {
+      const waktuMulai = Date.now();
       const saatSinyalLuarBatal = () => {
         hentikanDenganAlasan(buatErrorBatal());
       };
@@ -71,7 +83,7 @@ export function buatStreamAgent(
       const timerBatasWaktu = setTimeout(() => {
         karenaTimeout = true;
         hentikanDenganAlasan(buatErrorTimeout());
-      }, BATAS_WAKTU_AGENT_MS);
+      }, batasWaktuMs);
 
       function kirimSse<T extends keyof DataEventAgent>(
         event: T,
@@ -143,66 +155,103 @@ export function buatStreamAgent(
           },
         );
 
-        const hasilStream = streamText({
-          model: ambilModel(),
-          system: buatSystemPrompt(),
-          prompt: tugas.instruksi,
-          tools,
-          stopWhen: stepCountIs(BATAS_LANGKAH_AGENT),
-          abortSignal: controllerAbort.signal,
-          onError: () => {
-            // Error ditangani terpusat di blok catch lewat part.type === "error".
-          },
-        });
-
-        for await (const part of hasilStream.fullStream) {
-          switch (part.type) {
-            case "start-step":
-            case "reset-step":
-              teksLangkah = "";
-              adaToolDiLangkah = false;
-              break;
-            case "text-delta":
-              teksLangkah += part.text;
-              break;
-            case "tool-input-start":
-            case "tool-call":
-              adaToolDiLangkah = true;
-              kirimRencanaJikaAda();
-              break;
-            case "finish-step": {
-              const teksBersih = teksLangkah.trim();
-              if (teksBersih) {
-                if (!rencanaTerkirim && adaToolDiLangkah) {
-                  kirimRencanaJikaAda();
-                } else if (!adaToolDiLangkah) {
-                  teksTerakhir = teksBersih;
-                }
-              }
-              break;
-            }
-            case "error":
-              throw part.error;
-            case "abort":
-              throw karenaTimeout ? buatErrorTimeout() : buatErrorBatal();
-            default:
-              break;
-          }
+        const daftarModel = opsi?.daftarModel ?? ambilDaftarModel();
+        if (daftarModel.length === 0) {
+          throw new Error("Tidak ada kandidat model AI yang tersedia.");
         }
 
-        if (controllerAbort.signal.aborted) {
-          throw karenaTimeout ? buatErrorTimeout() : buatErrorBatal();
-        }
+        let ringkasan = "";
 
-        let ringkasan = teksTerakhir;
-        if (!ringkasan) {
+        for (let indeks = 0; indeks < daftarModel.length; indeks += 1) {
+          const kandidat = daftarModel[indeks];
+          const masihAdaCadangan = indeks < daftarModel.length - 1;
+          teksLangkah = "";
+          teksTerakhir = "";
+          adaToolDiLangkah = false;
+
           try {
-            const teksAkhir = (await hasilStream.text).trim();
-            if (teksAkhir) ringkasan = teksAkhir;
-          } catch {
-            // Pakai ringkasan bawaan bila langkah akhir tidak menghasilkan teks.
+            const hasilStream = streamText({
+              model: kandidat.model,
+              system: buatSystemPrompt(),
+              prompt: tugas.instruksi,
+              tools,
+              stopWhen: stepCountIs(BATAS_LANGKAH_AGENT),
+              maxRetries: masihAdaCadangan ? 0 : 1,
+              abortSignal: controllerAbort.signal,
+              onError: () => {
+                // Error ditangani terpusat di blok catch lewat part.type === "error".
+              },
+            });
+
+            for await (const part of hasilStream.fullStream) {
+              switch (part.type) {
+                case "start-step":
+                case "reset-step":
+                  teksLangkah = "";
+                  adaToolDiLangkah = false;
+                  break;
+                case "text-delta":
+                  teksLangkah += part.text;
+                  break;
+                case "tool-input-start":
+                case "tool-call":
+                  adaToolDiLangkah = true;
+                  kirimRencanaJikaAda();
+                  break;
+                case "finish-step": {
+                  const teksBersih = teksLangkah.trim();
+                  if (teksBersih) {
+                    if (!rencanaTerkirim && adaToolDiLangkah) {
+                      kirimRencanaJikaAda();
+                    } else if (!adaToolDiLangkah) {
+                      teksTerakhir = teksBersih;
+                    }
+                  }
+                  break;
+                }
+                case "error":
+                  throw part.error;
+                case "abort":
+                  throw karenaTimeout ? buatErrorTimeout() : buatErrorBatal();
+                default:
+                  break;
+              }
+            }
+
+            if (controllerAbort.signal.aborted) {
+              throw karenaTimeout ? buatErrorTimeout() : buatErrorBatal();
+            }
+
+            ringkasan = teksTerakhir;
+            if (!ringkasan) {
+              try {
+                const teksAkhir = (await hasilStream.text).trim();
+                if (teksAkhir) ringkasan = teksAkhir;
+              } catch {
+                // Pakai ringkasan bawaan bila langkah akhir tidak menghasilkan teks.
+              }
+            }
+            break;
+          } catch (errorKandidat) {
+            const sisaWaktuMs = batasWaktuMs - (Date.now() - waktuMulai);
+            const bisaFallback =
+              masihAdaCadangan &&
+              !controllerAbort.signal.aborted &&
+              !karenaTimeout &&
+              sisaWaktuMs >= sisaWaktuMinimalFallbackMs &&
+              layakFallbackModel(errorKandidat);
+
+            if (!bisaFallback) {
+              throw errorKandidat;
+            }
+
+            catatErrorAi(
+              `POST /api/agent fallback (${kandidat.provider}:${kandidat.nama})`,
+              errorKandidat,
+            );
           }
         }
+
         if (!ringkasan) {
           ringkasan = RINGKASAN_BAWAAN;
         }

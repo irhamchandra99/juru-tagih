@@ -132,7 +132,7 @@ data: {"tugas_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","status":"selesai","rin
 
 #### 6. `error`
 
-Event penutup jika eksekusi model AI gagal di tengah stream, melampaui pengaman timeout internal **55 detik**, dibatalkan oleh klien, atau terkena batas kuota/gangguan provider. Sebelum event ini dikirim dan stream ditutup, server selalu memperbarui baris `tugas_agent` menjadi `status: "gagal"` dengan `ringkasan` berisi pesan error bahasa Indonesia yang aman sehingga tugas tidak pernah tertinggal di status `"berjalan"`.
+Event penutup jika eksekusi model AI gagal di tengah stream, melampaui pengaman timeout internal **55 detik**, dibatalkan oleh klien, atau terkena batas kuota/gangguan provider (setelah seluruh kandidat model cadangan di `GEMINI_FALLBACK_MODEL` / provider cadangan yang dikonfigurasi juga gagal atau sisa waktu di bawah 12 detik). Sebelum event ini dikirim dan stream ditutup, server selalu memperbarui baris `tugas_agent` menjadi `status: "gagal"` dengan `ringkasan` berisi pesan error bahasa Indonesia yang aman sehingga tugas tidak pernah tertinggal di status `"berjalan"`.
 
 Kode yang dikirim pada event `error`:
 

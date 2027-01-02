@@ -311,6 +311,39 @@ export function klasifikasiErrorAi(error: unknown): HasilKlasifikasiErrorAi {
 }
 
 /**
+ * Menentukan apakah error dari satu kandidat model layak dicoba ulang secara
+ * otomatis ke model/provider cadangan berikutnya (mis. 429 kuota/rate limit,
+ * 503/502/500 gangguan provider, gangguan jaringan, atau model 404).
+ * Pembatalan klien (`batal`), error autentikasi (401/403), dan 400 tidak di-fallback.
+ */
+export function layakFallbackModel(error: unknown): boolean {
+  const simpul = kumpulkanSimpulError(error);
+  const hasil = klasifikasiDariSimpul(simpul);
+  const statusHttp = ambilStatusHttpAman(simpul);
+
+  if (hasil.kategori === "batal") return false;
+  if (statusHttp === 400 || statusHttp === 401 || statusHttp === 403) {
+    return false;
+  }
+  if (hasil.kategori === "kuota" || hasil.kategori === "jaringan") {
+    return true;
+  }
+  if (hasil.kategori === "timeout") {
+    return statusHttp === 408 || statusHttp === 504;
+  }
+  if (hasil.kategori === "provider") {
+    for (const item of simpul) {
+      if (LoadAPIKeyError.isInstance(item)) return false;
+    }
+    if (statusHttp !== undefined) {
+      return statusHttp >= 500 || statusHttp === 404;
+    }
+    return true;
+  }
+  return false;
+}
+
+/**
  * Mencatat error AI secara aman lewat `catatError` (hanya kode, kategori, dan
  * status HTTP numerik; tanpa pesan mentah, body, header, URL, atau secret)
  * lalu mengembalikan hasil klasifikasinya.
